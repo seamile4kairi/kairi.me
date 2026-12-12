@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TopicsTimeline from '../components/TopicsTimeline.svelte';
+import { getTopicsDataset } from '../lib/notion';
+
+const { topics, availableRoles } = await getTopicsDataset();
+---
+
+<BaseLayout title="kairi.me | Kairi Kawasaki">
+  <section aria-labelledby="hero-heading" class="hero">
+    <h1 id="hero-heading">Kairi Kawasaki</h1>
+    <p class="hero__lead">
+      Information Architecture / UX Design / Technical Direction / Frontend Engineering
+    </p>
+  </section>
+
+  <section id="topics" aria-labelledby="topics-heading" class="topics-section">
+    <h2 id="topics-heading">Topics</h2>
+    <TopicsTimeline client:load topics={topics} availableRoles={availableRoles} />
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    margin-block-end: 2.5rem;
+    padding-block-end: 2rem;
+    border-block-end: 1px solid var(--color-neutral-solid-gray-200);
+  }
+
+  .hero__lead {
+    color: var(--color-neutral-solid-gray-600);
+    font-size: var(--font-size-18);
+    margin: 0;
+  }
+
+  .topics-section {
+    display: grid;
+    gap: 1.25rem;
+  }
+</style>
