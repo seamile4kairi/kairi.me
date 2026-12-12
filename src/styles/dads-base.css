@@ -1,0 +1,151 @@
+@import '@digital-go-jp/design-tokens/dist/tokens.css';
+
+/*
+ * DADS（デジタル庁デザインシステム）のトークンを素のまま適用するベーススタイル。
+ * Step 5 での独自デザインカスタム時は、トークン変数や下層レイヤーを上書きして調整する。
+ *
+ * NOTE: OS のテキスト拡大設定（<meta name="text-scale" content="scale">）を尊重するため、
+ * html / :root に固定の font-size は指定しない。
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-neutral-white);
+  color: var(--color-neutral-solid-gray-800);
+  font-family:
+    var(--font-family-sans),
+    -apple-system,
+    BlinkMacSystemFont,
+    'Hiragino Kaku Gothic ProN',
+    'Hiragino Sans',
+    Meiryo,
+    sans-serif;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-170);
+  overflow-wrap: anywhere;
+}
+
+/* DADS 準拠のキーボードフォーカスリング（黄色背景＋黒枠でコントラスト比を確保） */
+:focus-visible {
+  outline: 0.25rem solid var(--color-neutral-black);
+  outline-offset: 0.125rem;
+  box-shadow: 0 0 0 0.125rem var(--color-primitive-yellow-300);
+}
+
+a {
+  color: var(--color-primitive-blue-900);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+a:visited {
+  color: var(--color-primitive-magenta-900);
+}
+
+a:hover {
+  color: var(--color-primitive-blue-1000);
+  text-decoration-thickness: 0.125rem;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--color-neutral-solid-gray-900);
+  font-weight: var(--font-weight-700);
+  line-height: var(--line-height-140);
+  margin-block: 0 0.75rem;
+}
+
+h1 {
+  font-size: clamp(var(--font-size-28), 1.5rem + 1.5vw, var(--font-size-36));
+}
+
+h2 {
+  font-size: var(--font-size-24);
+}
+
+h3 {
+  font-size: var(--font-size-20);
+}
+
+p,
+ul,
+ol,
+dl,
+figure {
+  margin-block: 0 1rem;
+}
+
+img,
+picture,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+code,
+pre {
+  font-family: var(--font-family-mono);
+}
+
+.dads-container {
+  width: min(100% - 2rem, 64rem);
+  margin-inline: auto;
+}
+
+.dads-skip-link {
+  position: absolute;
+  inset-block-start: -100%;
+  inset-inline-start: 1rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background-color: var(--color-neutral-white);
+  color: var(--color-neutral-solid-gray-900);
+  border: 2px solid var(--color-neutral-solid-gray-900);
+  border-radius: var(--border-radius-8);
+  font-weight: var(--font-weight-700);
+}
+
+.dads-skip-link:focus {
+  inset-block-start: 1rem;
+}
+
+.dads-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.625rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-8);
+  background-color: var(--color-key-900);
+  color: var(--color-neutral-white);
+  font: inherit;
+  font-weight: var(--font-weight-700);
+  line-height: var(--line-height-130);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.dads-button:hover {
+  background-color: var(--color-key-1000);
+}
+
+.dads-button--secondary {
+  background-color: var(--color-neutral-white);
+  color: var(--color-key-900);
+  border-color: var(--color-key-900);
+}
+
+.dads-button--secondary:hover {
+  background-color: var(--color-key-50);
+}
