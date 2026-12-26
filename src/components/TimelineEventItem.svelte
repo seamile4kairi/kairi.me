@@ -8,12 +8,13 @@
 
   let { topic, onRequestAuth }: Props = $props();
 
-  function formatDate(dateStr: string): string {
-    return dateStr.slice(0, 10).replaceAll('-', '.');
-  }
+  const primaryBelongs = $derived(topic.belongs[0] ?? null);
 </script>
 
-<div class="event-item">
+<div
+  class="event-item"
+  class:event-item--interactive={!topic.isLocked && primaryBelongs !== null}
+>
   <span class="event-item__icon" aria-hidden="true">
     {#if topic.icon?.type === 'emoji'}
       <span class="event-item__emoji">{topic.icon.value}</span>
@@ -32,7 +33,7 @@
 
   <div class="event-item__body">
     <time class="event-item__date" datetime={topic.dateStart}>
-      {formatDate(topic.dateStart)}
+      {topic.dateStart}
     </time>
 
     {#if topic.isLocked}
@@ -44,15 +45,18 @@
         <span class="event-item__lock-badge">限定公開</span>
         <span>{topic.displayTitle}</span>
       </button>
+    {:else if primaryBelongs}
+      <p class="event-item__title">
+        <a
+          class="event-item__stretch-link"
+          href={`/belongs/${primaryBelongs.slug}`}
+        >
+          {topic.displayTitle}
+        </a>
+      </p>
     {:else}
       <p class="event-item__title">
-        {#each topic.titleSegments as seg}
-          {#if seg.href}
-            <a href={seg.href} target="_blank" rel="noopener noreferrer">{seg.text}</a>
-          {:else}
-            {seg.text}
-          {/if}
-        {/each}
+        {topic.displayTitle}
       </p>
     {/if}
   </div>
@@ -60,6 +64,7 @@
 
 <style>
   .event-item {
+    position: relative;
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
@@ -67,6 +72,12 @@
     border-radius: var(--border-radius-8);
     background-color: var(--color-neutral-solid-gray-50);
     border: 1px solid var(--color-neutral-solid-gray-100);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .event-item--interactive:hover {
+    border-color: var(--color-key-800);
+    background-color: var(--color-neutral-white);
   }
 
   .event-item__icon {
@@ -108,7 +119,6 @@
 
   .event-item__date {
     color: var(--color-neutral-solid-gray-600);
-    font-family: var(--font-family-mono);
     font-size: var(--font-size-14);
     line-height: var(--line-height-150);
   }
@@ -119,6 +129,23 @@
     font-size: var(--font-size-16);
     font-weight: var(--font-weight-700);
     line-height: var(--line-height-150);
+  }
+
+  .event-item__stretch-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .event-item__stretch-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--border-radius-8);
+  }
+
+  .event-item__stretch-link:hover {
+    color: var(--color-key-900);
+    text-decoration: underline;
   }
 
   .event-item__locked-trigger {
@@ -134,6 +161,13 @@
     font-weight: var(--font-weight-700);
     text-align: start;
     cursor: pointer;
+  }
+
+  .event-item__locked-trigger::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--border-radius-8);
   }
 
   .event-item__lock-badge {

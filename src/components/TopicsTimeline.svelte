@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { SkillTag, TopicItem } from '../types/topic';
+  import AuthRequestDialog from './AuthRequestDialog.svelte';
   import TimelineEventItem from './TimelineEventItem.svelte';
   import TimelineWorkCard from './TimelineWorkCard.svelte';
 
@@ -14,9 +15,7 @@
   let onlyFeatured = $state(true);
   let selectedRoleIds = $state<string[]>([]);
 
-  // Step 4 で本格的な申請フォームに拡張するネイティブ <dialog> の参照
-  let authDialogEl = $state<HTMLDialogElement | null>(null);
-  let pendingAuthTopic = $state<TopicItem | null>(null);
+  let authDialog = $state<ReturnType<typeof AuthRequestDialog> | null>(null);
 
   function toggleRole(roleId: string): void {
     if (selectedRoleIds.includes(roleId)) {
@@ -31,8 +30,7 @@
   }
 
   function handleRequestAuth(topic: TopicItem): void {
-    pendingAuthTopic = topic;
-    authDialogEl?.showModal();
+    authDialog?.open(topic);
   }
 
   const filteredTopics = $derived.by(() => {
@@ -158,29 +156,7 @@
     </div>
   {/if}
 
-  <dialog
-    bind:this={authDialogEl}
-    class="auth-dialog"
-    aria-labelledby="auth-dialog-title"
-    closedby="any"
-  >
-    <form method="dialog" class="auth-dialog__inner">
-      <h2 id="auth-dialog-title" class="auth-dialog__title">限定公開トピックスの閲覧申請</h2>
-      {#if pendingAuthTopic}
-        <p class="auth-dialog__target">
-          対象: <strong>{pendingAuthTopic.displayTitle}</strong>
-        </p>
-      {/if}
-      <p class="auth-dialog__desc">
-        この制作実績のクライアント名・詳細・実画像は限定公開です。Step 4 でここに Notion 連動の閲覧申請フォーム（承認後に全件アンロック）を接続します。
-      </p>
-      <div class="auth-dialog__actions">
-        <button type="submit" value="close" class="dads-button dads-button--secondary">
-          閉じる
-        </button>
-      </div>
-    </form>
-  </dialog>
+  <AuthRequestDialog bind:this={authDialog} />
 </div>
 
 <style>
@@ -351,42 +327,5 @@
     border-radius: var(--border-radius-full);
     background-color: var(--color-neutral-white);
     border: 2px solid var(--color-key-800);
-  }
-
-  .auth-dialog {
-    inline-size: min(100% - 2rem, 32rem);
-    padding: 0;
-    border: 1px solid var(--color-neutral-solid-gray-300);
-    border-radius: var(--border-radius-12);
-    background-color: var(--color-neutral-white);
-    color: var(--color-neutral-solid-gray-800);
-    box-shadow: var(--elevation-4);
-  }
-
-  .auth-dialog::backdrop {
-    background-color: var(--color-neutral-opacity-gray-600);
-  }
-
-  .auth-dialog__inner {
-    display: grid;
-    gap: 1rem;
-    padding: 1.5rem;
-  }
-
-  .auth-dialog__title {
-    margin: 0;
-    font-size: var(--font-size-20);
-  }
-
-  .auth-dialog__target,
-  .auth-dialog__desc {
-    margin: 0;
-  }
-
-  .auth-dialog__actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.75rem;
-    margin-block-start: 0.5rem;
   }
 </style>

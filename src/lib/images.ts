@@ -189,6 +189,60 @@ export async function processWorkThumbnail(params: {
 }
 
 /**
+ * Notion 本文内の画像ブロックをローカル WebP へ変換する。
+ * - isPrivate === false: public/thumbs/block-<blockId>.webp に保存し URL を返す（S3署名期限切れ防止）
+ * - isPrivate === true: .cache/private-thumbs/block-<blockId>.webp に保護保存し、Step 4 の認証付き配信パスを返す
+ */
+export async function processContentImage(params: {
+  blockId: string;
+  imageUrl: string;
+  isPrivate: boolean;
+}): Promise<{ url: string; width: number; height: number } | null> {
+  const { blockId, imageUrl, isPrivate } = params;
+  await ensureDirs();
+
+  const fileName = `block-${blockId}.webp`;
+  const outPath = isPrivate
+    ? path.join(PRIVATE_THUMBS_DIR, fileName)
+    : path.join(PUBLIC_THUMBS_DIR, fileName);
+  const publicOrProtectedUrl = isPrivate
+    ? `/api/media/${fileName}`
+    : `/thumbs/${fileName}`;
+
+  if (existsSync(outPath)) {
+    try {
+      const meta = await sharp(outPath).metadata();
+      return {
+        url: publicOrProtectedUrl,
+        width: meta.width ?? 1200,
+        height: meta.height ?? 675,
+      };
+    } catch {
+      // 再生成へフォールスルー
+    }
+  }
+
+  const raw = await fetchBufferWithCache(imageUrl);
+  if (!raw) return null;
+
+  try {
+    const info = await sharp(raw)
+      .resize({ width: 1200, withoutEnlargement: true })
+      .webp({ quality: 82 })
+      .toFile(outPath);
+
+    return {
+      url: publicOrProtectedUrl,
+      width: info.width,
+      height: info.height,
+    };
+  } catch (err) {
+    console.warn(`[images] Failed to optimize block image ${blockId}:`, err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
+/**
  * Notion ページアイコン（絵文字 / Notion 標準アイコン / 画像URL）をローカル配信可能な形に正規化する。
  */
 export async function processPageIcon(params: {

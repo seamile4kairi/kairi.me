@@ -7,8 +7,16 @@ export interface SkillTag {
 export interface OrganizationSummary {
   id: string;
   name: string;
+  slug: string;
+  dateStart?: string;
+  dateEnd?: string | null;
   jobTitle?: string;
   link?: string;
+}
+
+export interface OrganizationDetail extends OrganizationSummary {
+  bodyHtml: string;
+  relatedWorks: TopicItem[];
 }
 
 export interface TitleSegment {
@@ -55,6 +63,7 @@ export interface PrivateTopicSecret {
   displayTitle: string;
   titleSegments: TitleSegment[];
   hasUnmaskedThumb: boolean;
+  bodyHtml?: string;
   stakeholder?: string;
   link?: string;
   linkArchived?: string;

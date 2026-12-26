@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="ページが見つかりません | kairi.me">
+  <section class="not-found" aria-labelledby="not-found-heading">
+    <h1 id="not-found-heading">404 — ページが見つかりません</h1>
+    <p>お探しのページは移動または削除された可能性があります。</p>
+    <div>
+      <a class="dads-button" href="/">トップページへ戻る</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    gap: 1rem;
+    padding-block: 3rem;
+  }
+</style>

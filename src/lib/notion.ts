@@ -10,6 +10,7 @@ import {
   type RichTextItemResponse,
 } from '@notionhq/client';
 import type {
+  OrganizationDetail,
   OrganizationSummary,
   PrivateTopicSecret,
   PublishableTopicStatus,
@@ -23,6 +24,7 @@ import {
   processPageIcon,
   processWorkThumbnail,
 } from './images';
+import { fetchPageBodyHtml } from './notion-blocks';
 
 const PRIVATE_MANIFEST_PATH = path.join(process.cwd(), '.cache', 'private-topics.json');
 
@@ -89,9 +91,17 @@ async function mapWithConcurrency<T, R>(
   return results;
 }
 
+export interface TopicDetailEntry {
+  topic: TopicItem;
+  /** 公開案件のみビルド時に HTML が入る。非公開案件（isLocked === true）は空文字。 */
+  bodyHtml: string;
+}
+
 export interface TopicsDataset {
   topics: TopicItem[];
   availableRoles: SkillTag[];
+  workDetails: TopicDetailEntry[];
+  organizations: OrganizationDetail[];
 }
 
 let cachedDatasetPromise: Promise<TopicsDataset> | null = null;
@@ -116,7 +126,7 @@ async function resolveOptionalDataSourceRows(
     });
   } catch (err) {
     console.warn(
-      `[notion] ${label} DB (${databaseId}) を読み取れませんでした。Notion の親ページ「kairi.me」右上の「…」メニュー >「接続」からインテグレーション「kairi.me」を追加するとリレーションが自動反映されます。`,
+      `[notion] ${label} DB (${databaseId}) を読み取れませんでした。`,
       err instanceof Error ? err.message : err,
     );
     return [];
@@ -172,7 +182,7 @@ async function loadTopicsDataset(): Promise<TopicsDataset> {
     }),
   ]);
 
-  // 1. Skills マップ構築（DB上の順序も保持）
+  // 1. Skills マップ構築（Notion テーブルビューの順序と同期）
   const orderedSkills: SkillTag[] = [];
   const skillsById = new Map<string, SkillTag>();
 
@@ -190,7 +200,6 @@ async function loadTopicsDataset(): Promise<TopicsDataset> {
     skillsById.set(id, skill);
   }
 
-  // Notion テーブルビュー上の並び順と一致させる
   if (skillViewOrder.size > 0) {
     orderedSkills.sort((a, b) => {
       const idxA = skillViewOrder.get(a.id) ?? Number.MAX_SAFE_INTEGER;
@@ -208,24 +217,35 @@ async function loadTopicsDataset(): Promise<TopicsDataset> {
     if (!isFullPage(row)) continue;
     const id = normalizeId(row.id);
     const nameProp = row.properties.Name;
+    const slugProp = row.properties.Slug;
     const jobProp = row.properties.JobTitle;
     const linkProp = row.properties.Link;
+    const dateProp = row.properties.Date;
+
     const name = nameProp?.type === 'title' ? richTextToPlain(nameProp.title).trim() : '';
+    const slug = slugProp?.type === 'rich_text' ? richTextToPlain(slugProp.rich_text).trim() : id;
     if (!name) continue;
     const jobTitle =
       jobProp?.type === 'rich_text' ? richTextToPlain(jobProp.rich_text).trim() : '';
     const link = linkProp?.type === 'url' ? (linkProp.url ?? '').trim() : '';
+    const dateStart = dateProp?.type === 'date' ? dateProp.date?.start : undefined;
+    const dateEnd = dateProp?.type === 'date' ? (dateProp.date?.end ?? null) : undefined;
+
     orgsById.set(id, {
       id,
       name,
+      slug,
+      ...(dateStart ? { dateStart } : {}),
+      ...(dateStart !== undefined ? { dateEnd: dateEnd ?? null } : {}),
       ...(jobTitle ? { jobTitle } : {}),
       ...(link ? { link } : {}),
     });
   }
 
-  // 3. Topics 正規化＆画像最適化（6並列）
+  // 3. Topics 正規化＆画像最適化＆Work本文ブロック取得（6並列）
   const fullTopicPages = topicRows.filter(isFullPage);
   const privateSecrets: Record<string, PrivateTopicSecret> = {};
+  const publicBodyHtmlById = new Map<string, string>();
 
   const parsedItems = await mapWithConcurrency(fullTopicPages, 6, async (page) => {
     const id = normalizeId(page.id);
@@ -281,7 +301,7 @@ async function loadTopicsDataset(): Promise<TopicsDataset> {
             .filter((o): o is OrganizationSummary => Boolean(o))
         : [];
 
-    const [icon, thumbResult] = await Promise.all([
+    const [icon, thumbResult, bodyHtml] = await Promise.all([
       processPageIcon({ topicId: id, rawIcon: page.icon, isPrivate }),
       type === 'Work'
         ? processWorkThumbnail({
@@ -291,6 +311,7 @@ async function loadTopicsDataset(): Promise<TopicsDataset> {
             fallbackUrl: fallbackWorkThumb,
           })
         : Promise.resolve(null),
+      type === 'Work' ? fetchPageBodyHtml(notion, page.id, isPrivate) : Promise.resolve(''),
     ]);
 
     if (isPrivate) {
@@ -299,6 +320,7 @@ async function loadTopicsDataset(): Promise<TopicsDataset> {
         displayTitle: realTitle,
         titleSegments: realSegments.length > 0 ? realSegments : [{ text: realTitle }],
         hasUnmaskedThumb: thumbResult?.hasUnmaskedPrivateThumb ?? false,
+        ...(bodyHtml ? { bodyHtml } : {}),
         ...(stakeholder ? { stakeholder } : {}),
         ...(link ? { link } : {}),
         ...(linkArchived ? { linkArchived } : {}),
@@ -321,6 +343,10 @@ async function loadTopicsDataset(): Promise<TopicsDataset> {
         isLocked: true,
       };
       return maskedItem;
+    }
+
+    if (bodyHtml) {
+      publicBodyHtmlById.set(id, bodyHtml);
     }
 
     const publicItem: TopicItem = {
@@ -356,11 +382,46 @@ async function loadTopicsDataset(): Promise<TopicsDataset> {
       return endB.localeCompare(endA);
     });
 
-  // 4. 非公開データの保護マニフェストを .cache/（公開外）へ保存（Step 4 で使用）
+  // 4. Work 詳細ページ用エントリ作成
+  const workDetails: TopicDetailEntry[] = topics
+    .filter((t) => t.type === 'Work')
+    .map((topic) => ({
+      topic,
+      bodyHtml: topic.isLocked ? '' : (publicBodyHtmlById.get(topic.id) ?? ''),
+    }));
+
+  // 5. 公開対象 Topics から紐づきがある Organizations の詳細データ構築
+  const referencedOrgIds = new Set<string>();
+  for (const t of topics) {
+    for (const org of t.belongs) {
+      referencedOrgIds.add(org.id);
+    }
+  }
+
+  const targetOrgs = [...referencedOrgIds]
+    .map((id) => orgsById.get(id))
+    .filter((o): o is OrganizationSummary => Boolean(o));
+
+  const organizations = (
+    await mapWithConcurrency(targetOrgs, 4, async (org) => {
+      const bodyHtml = await fetchPageBodyHtml(notion, org.id, false);
+      const relatedWorks = topics.filter(
+        (t) => t.type === 'Work' && t.belongs.some((b) => b.id === org.id),
+      );
+      const detail: OrganizationDetail = {
+        ...org,
+        bodyHtml,
+        relatedWorks,
+      };
+      return detail;
+    })
+  ).sort((a, b) => (b.dateStart ?? '').localeCompare(a.dateStart ?? ''));
+
+  // 6. 非公開データの保護マニフェストを .cache/（公開外）へ保存（Step 4 で使用）
   await mkdir(path.dirname(PRIVATE_MANIFEST_PATH), { recursive: true });
   await writeFile(PRIVATE_MANIFEST_PATH, JSON.stringify(privateSecrets, null, 2), 'utf-8');
 
-  // 5. 実際に掲出対象 Topics に紐づいている担当領域（Roles）のみをフィルター候補として返す
+  // 7. 実際に掲出対象 Topics に紐づいている担当領域（Roles）のみをフィルター候補として返す
   const usedRoleIds = new Set<string>();
   for (const t of topics) {
     for (const r of t.roles) {
@@ -369,5 +430,5 @@ async function loadTopicsDataset(): Promise<TopicsDataset> {
   }
   const availableRoles = orderedSkills.filter((s) => usedRoleIds.has(s.id));
 
-  return { topics, availableRoles };
+  return { topics, availableRoles, workDetails, organizations };
 }

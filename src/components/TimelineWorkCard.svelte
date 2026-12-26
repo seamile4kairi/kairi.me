@@ -4,17 +4,16 @@
   interface Props {
     topic: TopicItem;
     prioritizeImage?: boolean;
+    showBelongsLink?: boolean;
     onRequestAuth?: (topic: TopicItem) => void;
   }
 
-  let { topic, prioritizeImage = false, onRequestAuth }: Props = $props();
-
-  function formatPeriod(start: string, end: string | null): string {
-    const s = start.slice(0, 10).replaceAll('-', '.');
-    if (!end) return s;
-    const e = end.slice(0, 10).replaceAll('-', '.');
-    return `${s} – ${e}`;
-  }
+  let {
+    topic,
+    prioritizeImage = false,
+    showBelongsLink = true,
+    onRequestAuth,
+  }: Props = $props();
 </script>
 
 <article class="work-card" class:work-card--locked={topic.isLocked}>
@@ -36,19 +35,26 @@
             d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-2a2 2 0 1 1 4 0v2h-4V7Z"
           />
         </svg>
-        限定公開・要閲覧申請
+        限定公開
       </span>
     {/if}
   </div>
 
   <div class="work-card__content">
     <div class="work-card__meta">
-      <time class="work-card__date" datetime={topic.dateStart}>
-        {formatPeriod(topic.dateStart, topic.dateEnd)}
+      <time datetime={topic.dateStart}>
+        {topic.dateStart}
+        {#if topic.dateEnd}
+          <i aria-label="から">~</i>
+          {topic.dateEnd}
+        {/if}
       </time>
-      {#if topic.belongs.length > 0}
+      {#if topic.belongs.length > 0 && showBelongsLink}
         <span class="work-card__org">
-          {topic.belongs.map((o) => o.name).join(' / ')}
+          {#each topic.belongs as org, idx (org.id)}
+            {#if idx > 0}<span> / </span>{/if}
+            {org.name}
+          {/each}
         </span>
       {/if}
     </div>
@@ -106,12 +112,15 @@
   .work-card__thumb-wrap {
     position: relative;
     aspect-ratio: 16 / 9;
+    overflow: clip;
     background-color: var(--color-neutral-solid-gray-100);
     border-block-end: 1px solid var(--color-neutral-solid-gray-100);
   }
 
   @media (min-width: 42em) {
     .work-card__thumb-wrap {
+      aspect-ratio: auto;
+      min-block-size: 9rem;
       border-block-end: 0;
       border-inline-end: 1px solid var(--color-neutral-solid-gray-100);
       block-size: 100%;
@@ -123,6 +132,13 @@
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+  }
+
+  @media (min-width: 42em) {
+    .work-card__thumb {
+      position: absolute;
+      inset: 0;
+    }
   }
 
   /* 通常時はモノクロ化してブランドカラーの連想も抑え、ホバー／フォーカス時のみ抽象グラデーションの色味を淡く覗かせる */
@@ -173,14 +189,6 @@
     gap: 0.375rem 0.75rem;
     color: var(--color-neutral-solid-gray-600);
     font-size: var(--font-size-14);
-  }
-
-  .work-card__date {
-    font-family: var(--font-family-mono);
-  }
-
-  .work-card__org::before {
-    content: '· ';
   }
 
   .work-card__title {
