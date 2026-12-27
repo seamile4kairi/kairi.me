@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { applySecretToTopic, initAuth } from '../lib/auth-client.svelte';
   import type { TopicItem } from '../types/topic';
   import AuthRequestDialog from './AuthRequestDialog.svelte';
   import TimelineWorkCard from './TimelineWorkCard.svelte';
@@ -9,13 +11,23 @@
 
   let { works }: Props = $props();
   let authDialog = $state<ReturnType<typeof AuthRequestDialog> | null>(null);
+  let mounted = $state(false);
+
+  onMount(() => {
+    mounted = true;
+    void initAuth();
+  });
+
+  const resolvedWorks = $derived(
+    mounted ? works.map((work) => applySecretToTopic(work)) : works,
+  );
 </script>
 
-{#if works.length === 0}
+{#if resolvedWorks.length === 0}
   <p class="empty-works">現在公開中の関連制作実績はありません。</p>
 {:else}
   <ol class="org-works-list" role="list">
-    {#each works as work, idx (work.id)}
+    {#each resolvedWorks as work, idx (work.id)}
       <li>
         <TimelineWorkCard
           topic={work}

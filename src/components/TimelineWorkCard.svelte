@@ -14,13 +14,24 @@
     showBelongsLink = true,
     onRequestAuth,
   }: Props = $props();
+
+  let imgEl = $state<HTMLImageElement | null>(null);
+  const expectedThumbSrc = $derived(topic.thumbnailUrl ?? '/thumbs/no-image.webp');
+
+  // ハイドレーション直後の src 取りこぼしを確実に防止する同期ガード
+  $effect(() => {
+    if (imgEl && imgEl.getAttribute('src') !== expectedThumbSrc) {
+      imgEl.setAttribute('src', expectedThumbSrc);
+    }
+  });
 </script>
 
 <article class="work-card" class:work-card--locked={topic.isLocked}>
   <div class="work-card__thumb-wrap">
     <img
+      bind:this={imgEl}
       class="work-card__thumb"
-      src={topic.thumbnailUrl ?? '/thumbs/no-image.webp'}
+      src={expectedThumbSrc}
       alt=""
       width="800"
       height="450"

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { applySecretToTopic, initAuth } from '../lib/auth-client.svelte';
   import type { SkillTag, TopicItem } from '../types/topic';
   import AuthRequestDialog from './AuthRequestDialog.svelte';
   import TimelineEventItem from './TimelineEventItem.svelte';
@@ -10,6 +12,20 @@
   }
 
   let { topics, availableRoles }: Props = $props();
+
+  // Astro の兄弟アイランド（AuthStatusBar）が先に認証完了しても、
+  // ハイドレーション中は SSR と同じ DOM を維持して Svelte 5 の img[src] 更新スキップを防ぐ
+  let mounted = $state(false);
+
+  onMount(() => {
+    mounted = true;
+    void initAuth();
+  });
+
+  // 認証解除済みセッションでは非公開差分（実タイトル・実サムネイル等）をリアクティブに反映
+  const resolvedTopics = $derived(
+    mounted ? topics.map((topic) => applySecretToTopic(topic)) : topics,
+  );
 
   // デフォルトでは「注目」（isFeatured === true）が有効
   let onlyFeatured = $state(true);
@@ -34,7 +50,7 @@
   }
 
   const filteredTopics = $derived.by(() => {
-    return topics.filter((topic) => {
+    return resolvedTopics.filter((topic) => {
       if (onlyFeatured && !topic.isFeatured) {
         return false;
       }

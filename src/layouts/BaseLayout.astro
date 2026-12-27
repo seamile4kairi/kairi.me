@@ -1,4 +1,5 @@
 ---
+import AuthStatusBar from '../components/AuthStatusBar.svelte';
 import '../styles/dads-base.css';
 
 interface Props {
@@ -32,6 +33,7 @@ const {
             <li><a href="/#topics">Topics</a></li>
           </ul>
         </nav>
+        <AuthStatusBar client:load />
       </div>
     </header>
 

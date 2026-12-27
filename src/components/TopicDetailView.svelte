@@ -1,4 +1,10 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import {
+    applySecretToTopic,
+    getUnlockedBodyHtml,
+    initAuth,
+  } from '../lib/auth-client.svelte';
   import type { TopicItem } from '../types/topic';
   import AuthRequestDialog from './AuthRequestDialog.svelte';
 
@@ -9,12 +15,38 @@
 
   let { topic, bodyHtml }: Props = $props();
   let authDialog = $state<ReturnType<typeof AuthRequestDialog> | null>(null);
+  let heroImgEl = $state<HTMLImageElement | null>(null);
+  let mounted = $state(false);
+
+  onMount(() => {
+    mounted = true;
+    void initAuth();
+  });
+
+  const resolvedTopic = $derived(mounted ? applySecretToTopic(topic) : topic);
+  const resolvedBodyHtml = $derived(
+    mounted ? getUnlockedBodyHtml(topic.id, bodyHtml) : bodyHtml,
+  );
+  const expectedHeroSrc = $derived(resolvedTopic.thumbnailUrl ?? '/thumbs/no-image.webp');
+
+  $effect(() => {
+    if (heroImgEl && heroImgEl.getAttribute('src') !== expectedHeroSrc) {
+      heroImgEl.setAttribute('src', expectedHeroSrc);
+    }
+  });
+
+  $effect(() => {
+    if (typeof document !== 'undefined' && mounted && topic.isPrivate) {
+      document.title = `${resolvedTopic.displayTitle} | kairi.me`;
+    }
+  });
 </script>
 
 <article class="topic-detail">
-  <div class="topic-detail__hero" class:topic-detail__hero--locked={topic.isLocked}>
+  <div class="topic-detail__hero" class:topic-detail__hero--locked={resolvedTopic.isLocked}>
     <img
-      src={topic.thumbnailUrl ?? '/thumbs/no-image.webp'}
+      bind:this={heroImgEl}
+      src={expectedHeroSrc}
       alt=""
       width="800"
       height="450"
@@ -23,15 +55,19 @@
   </div>
 
   <header class="topic-detail__header">
-    {#if topic.isLocked}
+    {#if resolvedTopic.isLocked}
       <div class="topic-detail__eyebrow">
         <span class="topic-detail__badge topic-detail__badge--locked">限定公開</span>
       </div>
+    {:else if resolvedTopic.isPrivate}
+      <div class="topic-detail__eyebrow">
+        <span class="topic-detail__badge topic-detail__badge--unlocked">限定公開（閲覧承認済み）</span>
+      </div>
     {/if}
-    <h1 class="topic-detail__title">{topic.displayTitle}</h1>
+    <h1 class="topic-detail__title">{resolvedTopic.displayTitle}</h1>
   </header>
 
-  {#if topic.isLocked}
+  {#if resolvedTopic.isLocked}
     <section class="locked-gate" aria-labelledby="locked-gate-heading">
       <h2 id="locked-gate-heading" class="locked-gate__title">
         この制作実績の詳細は限定公開です
@@ -43,7 +79,7 @@
         <button
           type="button"
           class="dads-button"
-          onclick={() => authDialog?.open(topic)}
+          onclick={() => authDialog?.open(resolvedTopic)}
         >
           閲覧を申請する
         </button>
@@ -55,18 +91,18 @@
     <h2 id="topic-meta-heading" class="visually-hidden">プロジェクト概要情報</h2>
 
     <dl class="meta-dl">
-      {#if !topic.isLocked && topic.stakeholder}
+      {#if !resolvedTopic.isLocked && resolvedTopic.stakeholder}
         <div class="meta-dl__row">
           <dt>クライアント</dt>
-          <dd>{topic.stakeholder}</dd>
+          <dd>{resolvedTopic.stakeholder}</dd>
         </div>
       {/if}
 
-      {#if topic.belongs.length > 0}
+      {#if resolvedTopic.belongs.length > 0}
         <div class="meta-dl__row">
           <dt>当時の所属</dt>
           <dd>
-            {#each topic.belongs as org, idx (org.id)}
+            {#each resolvedTopic.belongs as org, idx (org.id)}
               {#if idx > 0}<span> / </span>{/if}
               <a href={`/belongs/${org.slug}`}>{org.name}</a>
             {/each}
@@ -74,12 +110,12 @@
         </div>
       {/if}
 
-      {#if topic.roles.length > 0}
+      {#if resolvedTopic.roles.length > 0}
         <div class="meta-dl__row">
           <dt>担当領域</dt>
           <dd>
             <ul class="role-tags" role="list">
-              {#each topic.roles as role (role.id)}
+              {#each resolvedTopic.roles as role (role.id)}
                 <li class="role-tags__item">{role.name}</li>
               {/each}
             </ul>
@@ -90,34 +126,34 @@
       <div class="meta-dl__row">
         <dt>公開日・運用期間</dt>
         <dd>
-          <time datetime={topic.dateStart}>
-            {topic.dateStart}
-            {#if topic.dateEnd}
+          <time datetime={resolvedTopic.dateStart}>
+            {resolvedTopic.dateStart}
+            {#if resolvedTopic.dateEnd}
               <i aria-label="から">~</i>
-              {topic.dateEnd}
+              {resolvedTopic.dateEnd}
             {/if}
           </time>
         </dd>
       </div>
 
-      {#if !topic.isLocked && (topic.link || topic.linkArchived)}
+      {#if !resolvedTopic.isLocked && (resolvedTopic.link || resolvedTopic.linkArchived)}
         <div class="meta-dl__row">
           <dt>関連リンク</dt>
           <dd class="meta-dl__links">
-            {#if topic.link}
+            {#if resolvedTopic.link}
               <a
                 class="dads-button"
-                href={topic.link}
+                href={resolvedTopic.link}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 公開サイトを開く
               </a>
             {/if}
-            {#if topic.linkArchived}
+            {#if resolvedTopic.linkArchived}
               <a
                 class="dads-button dads-button--secondary"
-                href={topic.linkArchived}
+                href={resolvedTopic.linkArchived}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -130,12 +166,12 @@
     </dl>
   </section>
 
-  {#if !topic.isLocked}
-    {#if bodyHtml}
+  {#if !resolvedTopic.isLocked}
+    {#if resolvedBodyHtml}
       <section class="topic-detail__body notion-prose" aria-label="制作詳細">
-        {@html bodyHtml}
+        {@html resolvedBodyHtml}
       </section>
-    {:else if topic.status === '更新予定'}
+    {:else if resolvedTopic.status === '更新予定'}
       <p class="topic-detail__pending-note">
         ※ 制作背景や取り組みの詳細テキストは順次追記予定です。
       </p>
@@ -177,14 +213,24 @@
     gap: 0.75rem;
   }
 
-  .topic-detail__badge--locked {
+  .topic-detail__badge--locked,
+  .topic-detail__badge--unlocked {
     display: inline-block;
     padding: 0.125rem 0.5rem;
     border-radius: var(--border-radius-4);
-    background-color: var(--color-neutral-solid-gray-800);
-    color: var(--color-neutral-white);
     font-size: var(--font-size-14);
     font-weight: var(--font-weight-700);
+  }
+
+  .topic-detail__badge--locked {
+    background-color: var(--color-neutral-solid-gray-800);
+    color: var(--color-neutral-white);
+  }
+
+  .topic-detail__badge--unlocked {
+    border: 1px solid var(--color-semantic-success-2);
+    background-color: var(--color-primitive-green-50);
+    color: var(--color-primitive-green-1000);
   }
 
   .topic-detail__title {
