@@ -1,0 +1,100 @@
+---
+import AuthStatusBar from '../components/AuthStatusBar.svelte';
+import '../styles/dads-base.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'kairi.me',
+  description = 'Kairi Kawasaki Portfolio — Topics & Works',
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="text-scale" content="scale" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="dads-skip-link" href="#main-content">本文へ移動</a>
+
+    <header class="site-header">
+      <div class="dads-container site-header__inner">
+        <a class="site-header__brand" href="/">kairi.me</a>
+        <nav aria-label="グローバルナビゲーション">
+          <ul class="site-header__nav">
+            <li><a href="/#topics">Topics</a></li>
+          </ul>
+        </nav>
+        <AuthStatusBar client:load />
+      </div>
+    </header>
+
+    <main id="main-content" class="site-main">
+      <div class="dads-container">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="dads-container site-footer__inner">
+        <small>&copy; Kairi Kawasaki</small>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    border-block-end: 1px solid var(--color-neutral-solid-gray-200);
+    background-color: var(--color-neutral-white);
+  }
+
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4rem;
+    padding-block: 0.75rem;
+  }
+
+  .site-header__brand {
+    color: var(--color-neutral-solid-gray-900);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-700);
+    text-decoration: none;
+  }
+
+  .site-header__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-main {
+    padding-block: 2.5rem 4rem;
+  }
+
+  .site-footer {
+    border-block-start: 1px solid var(--color-neutral-solid-gray-200);
+    background-color: var(--color-neutral-solid-gray-50);
+    color: var(--color-neutral-solid-gray-600);
+    padding-block: 2rem;
+  }
+
+  .site-footer__inner {
+    font-size: var(--font-size-14);
+  }
+</style>

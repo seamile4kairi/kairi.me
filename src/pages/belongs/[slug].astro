@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BelongsWorksSection from '../../components/BelongsWorksSection.svelte';
+import { getTopicsDataset } from '../../lib/notion';
+import type { OrganizationDetail } from '../../types/topic';
+import '../../styles/notion-content.css';
+
+export async function getStaticPaths() {
+  const { organizations } = await getTopicsDataset();
+  return organizations.map((org) => ({
+    params: { slug: org.slug },
+    props: { org },
+  }));
+}
+
+interface Props {
+  org: OrganizationDetail;
+}
+
+const { org } = Astro.props;
+---
+
+<BaseLayout
+  title={`${org.name} | kairi.me`}
+  description={`${org.name} での担当領域・制作実績一覧 — Kairi Kawasaki`}
+>
+  <div class="belongs-page">
+    <header class="belongs-header">
+      <h1 class="belongs-header__title">{org.name}</h1>
+
+      <dl class="belongs-meta">
+        {
+          org.dateStart && (
+            <div class="belongs-meta__row">
+              <dt>在籍期間</dt>
+              <dd>
+                <time datetime={org.dateStart}>
+                  {org.dateStart}
+                  <i aria-label="から">~</i>
+                  {org.dateEnd ? org.dateEnd : '現在'}
+                </time>
+              </dd>
+            </div>
+          )
+        }
+        {
+          org.jobTitle && (
+            <div class="belongs-meta__row">
+              <dt>ポジション / 役割</dt>
+              <dd>{org.jobTitle}</dd>
+            </div>
+          )
+        }
+        {
+          org.link && (
+            <div class="belongs-meta__row">
+              <dt>公式 Web サイト</dt>
+              <dd>
+                <a href={org.link} target="_blank" rel="noopener noreferrer">
+                  {org.link}
+                </a>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+    </header>
+
+    {
+      org.bodyHtml && (
+        <section class="belongs-body notion-prose" aria-label="組織および業務の概要">
+          <Fragment set:html={org.bodyHtml} />
+        </section>
+      )
+    }
+
+    <section aria-labelledby="related-works-heading" class="belongs-works">
+      <h2 id="related-works-heading">
+        携わった制作実績・プロジェクト（{org.relatedWorks.length}件）
+      </h2>
+      <BelongsWorksSection client:load works={org.relatedWorks} />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .belongs-page {
+    display: grid;
+    gap: 2.5rem;
+    max-inline-size: 56rem;
+    margin-inline: auto;
+  }
+
+  .belongs-header {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .belongs-header__title {
+    margin: 0;
+  }
+
+  .belongs-meta {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    border-block-start: 1px solid var(--color-neutral-solid-gray-200);
+  }
+
+  .belongs-meta__row {
+    display: grid;
+    gap: 0.375rem;
+    padding-block: 0.875rem;
+    border-block-end: 1px solid var(--color-neutral-solid-gray-200);
+  }
+
+  @media (min-width: 38em) {
+    .belongs-meta__row {
+      grid-template-columns: 11rem 1fr;
+      align-items: baseline;
+      gap: 1.5rem;
+    }
+  }
+
+  .belongs-meta dt {
+    color: var(--color-neutral-solid-gray-600);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-700);
+  }
+
+  .belongs-meta dd {
+    margin: 0;
+    color: var(--color-neutral-solid-gray-900);
+  }
+
+  .belongs-works {
+    display: grid;
+    gap: 1.25rem;
+  }
+</style>

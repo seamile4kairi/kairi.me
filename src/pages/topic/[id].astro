@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicDetailView from '../../components/TopicDetailView.svelte';
+import { getTopicsDataset, type TopicDetailEntry } from '../../lib/notion';
+import '../../styles/notion-content.css';
+
+export async function getStaticPaths() {
+  const { workDetails } = await getTopicsDataset();
+  return workDetails.map((entry) => ({
+    params: { id: entry.topic.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: TopicDetailEntry;
+}
+
+const { entry } = Astro.props;
+---
+
+<BaseLayout
+  title={`${entry.topic.displayTitle} | kairi.me`}
+  description={`${entry.topic.displayTitle} — Kairi Kawasaki Portfolio`}
+>
+  <TopicDetailView client:load topic={entry.topic} bodyHtml={entry.bodyHtml} />
+</BaseLayout>
