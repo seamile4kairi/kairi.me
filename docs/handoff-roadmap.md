@@ -1,6 +1,6 @@
 # 開発ロードマップ・引き継ぎガイド（CLI → デスクトップ版 Antigravity）
 
-最終更新: Step 3 完了時点（作業ブランチ: `init`）
+最終更新: Step 4 完了時点（作業ブランチ: `init`）
 
 ---
 
@@ -11,7 +11,7 @@
 | **Step 1** | **完了** | Astro 7 + Svelte 5 + `@astrojs/netlify` + `sharp` + `@digital-go-jp/design-tokens`（素の DADS）基盤構築、ローカル静的画像の自動 `.webp` 変換設定 |
 | **Step 2** | **完了** | Notion API（`Topics` / `Skills` ビュー順同期 / `Organizations`）取得パイプライン、カバー画像の WebP 圧縮＆非公開ブラー生成、タイムライン＆フィルター UI（`表示: 注目 / すべて`・`担当領域`＋リセット） |
 | **Step 3** | **完了** | Notion 本文ブロック HTML レンダラー、`Work` 詳細ページ（`/topic/[id]`）、所属組織詳細ページ（`/belongs/[slug]`）、`Belongs` 付き `Event` 行からの `/belongs/[slug]` 全体リンク導線 |
-| **Step 4** | **未着手（次工程）** | Notion `Auth` DB 連動の承認制認証・事前発行パラメータ付き URL 即時アンロック・通知導線の検討と実装 |
+| **Step 4** | **完了** | Notion `Auth` DB 連動の承認制認証（HMAC-SHA256 署名付き `HttpOnly` Cookie）・`?key=` 即時アンロック＆URL除去・`ExpiresAt` 時間指定/JST23:59判定・保護画像配信 `/api/media/[file]`・`includeFiles` SSRバンドル同梱・閲覧申請モーダル＆SNS DM案内 |
 | **Step 5** | **未着手** | DADS ベースからの独自トーンへのデザインカスタム、Figma ⇄ コード往復による新規セクション／機能 UI 追加、Netlify 本番デプロイ＆手動リビルド導線整備 |
 
 ---

@@ -66,14 +66,45 @@
 - **ページ本文ブロック**: `/belongs/[slug]` 上で組織概要・ポジション・取り組み内容として描画。
 
 ### ④ `Auth` DB (`NOTION_ACCESS_REQUESTS_DB_ID=434db75d78408052b92dd8afb888fe38`)
-- **先行作成済みプロパティ**:
-  - `Memo` (title): 申請者メモ / 事前発行先の識別メモ
+- **プロパティ構成**:
+  - `Name` (title): 申請者のお名前・ご所属 / 事前発行先の識別名（※コード側は `type === 'title'` を自動検出）
   - `Status` (status): `Pending`（初期値） / `Approved` / `Revoked`
-- ※Step 4 実装時に必要に応じて有効期限（`ExpiresAt`）や通知用プロパティ等を検討・追加する。
+  - `ExpiresAt` (date): 有効期限。空欄＝無期限、日付のみ＝当日 `23:59:59.999 JST` まで有効、時刻指定あり＝その指定時刻まで有効
+  - `InviteURL` (formula): `"https://kairi.me/?key=" + replaceAll(id(), "-", "")`（Notion 上から招待 URL をコピーするための数式）
+  - `isRequested` (checkbox): サイトからの一般申請時のみ自動で `true`（事前発行時は `false`）
+  - `RequestedTopic` (relation → `Topics` DB 双方向・`Topics` 側列名 `RequestedFrom`): サイト申請時のきっかけとなった非公開案件（サーバー側で非公開 `Topics` ホワイトリスト照合の上で紐づけ）
+  - ページ本文ブロック: サイト申請フォームの「備考・ご用件」（任意入力）を段落ブロックとして格納
+- **Notion インテグレーション権限要件**:
+  - **コンテンツを読み取る（Read content）** と **コンテンツを挿入（Insert content）** のみ ON（`Update content` は不要＝最小権限）。
 
 ---
 
-## 4. データ正規化と画像処理パイプライン
+## 4. 認証・保護データ配信アーキテクチャ（Step 4 確定仕様）
+
+### API エンドポイント（すべて `export const prerender = false` / `Cache-Control: private, no-store`）
+| パス | メソッド | 役割 |
+| :--- | :--- | :--- |
+| `/api/auth/unlock` | `POST` | `?key=<AuthページID>` を受け取り、Notion `Auth` DB の親 DB 一致・`Status === 'Approved'`・`ExpiresAt` を検証。承認済みなら HMAC-SHA256 署名付き `HttpOnly` Cookie（`kairi_auth`）を発行し、非公開差分マニフェストを返却。 |
+| `/api/auth/session` | `GET` | `kairi_auth` / `kairi_pending` Cookie から認証状態を復元。`kairi_auth` は 5 分経過または `?reverify=1` 時に Notion を再検証し、`Revoked` / 期限切れなら即 Cookie 破棄。`kairi_pending` は承認済みになっていれば自動で `kairi_auth` へ昇格。 |
+| `/api/auth/request` | `POST` | 一般訪問者の閲覧申請を受け付け（Honeypot・IP レートリミット付き）、Notion `Auth` DB に `Status: Pending` で起票し `kairi_pending` Cookie を発行。 |
+| `/api/auth/logout` | `POST` | `kairi_auth` / `kairi_pending` Cookie を破棄してロック状態へ戻す。 |
+| `/api/media/[file]` | `GET` | `kairi_auth` Cookie の署名・有効期限・最終 Notion 検証からの猶予時間（30 分）をステートレス検証し（画像群の同時読込で Notion API レートリミットを踏まない設計）、厳格なファイル名許可パターン（`^(?:block-)?[0-9a-f]{32}\.webp$`）を通過した保護 WebP のみを返却。 |
+
+### 保護データの Netlify 同梱と抽象化（`src/lib/private-store.ts`）
+- `astro.config.mjs` の `@astrojs/netlify` アダプター設定で `includeFiles: ['./.cache/private-topics.json', './.cache/private-thumbs/**']`・`excludeFiles: ['./.cache/notion-media/**']` を指定し、保護データのみを SSR Function バンドル（`.netlify/v1/functions/ssr`）へ同梱する（公開 `dist/` には一切出力されない）。
+- 読み出し窓口は `src/lib/private-store.ts` に閉じ込めており、将来 Netlify Blobs 等へ移行する場合もこの 1 ファイルのみの差し替えで対応可能。
+
+### 運用・デプロイ上の必須留意点（`AUTH_SESSION_SECRET`）
+- サーバー側 Cookie 署名鍵として環境変数 `AUTH_SESSION_SECRET`（32 バイト以上のランダム hex 等、`openssl rand -hex 32` で生成）が必須。
+- **本番設定**: Netlify 管理画面の環境変数に `NOTION_TOKEN` 等とあわせて設定すること（`Functions` スコープ必須、`PUBLIC_` プレフィックス厳禁、`netlify.toml` に直書き禁止）。
+- **鍵ローテーション時の挙動**: 本番稼働中に `AUTH_SESSION_SECRET` を変更すると、それ以前に発行された全訪問者のセッション Cookie が無効化される（事前発行 URL を再度開けば即座に新セッションが再発行される）。
+
+### 申請完了後の案内・SNS DM 窓口（PII ゼロ方針）
+- メールアドレスは一切預からず、申請完了モーダルには ① 別端末用の控えリンク（`https://kairi.me/?key=<id>`・コピーボタン付き）、② 同一ブラウザでの自動再確認案内、③ お急ぎ・承認連絡希望向けの SNS 窓口（X: `https://x.com/seamile` / Facebook Messenger: `https://m.me/seamile` / Instagram: `https://ig.me/m/seamile`）を掲出する。
+
+---
+
+## 5. データ正規化と画像処理パイプライン
 
 ### 共通 `TopicItem` 型 (`src/types/topic.ts`)
 `isPrivate: false` と `isPrivate: true` をフロントエンド UI 上で同一コンポーネント・同一プロパティ構造で扱えるよう正規化している。`isLocked: true` の間は `displayTitle` に `TitleAlt`、`thumbnailUrl` にマスク画像が入り、機密フィールド（`stakeholder`, `link`, `linkArchived`）はオブジェクト自体に含まれない。
@@ -92,7 +123,7 @@
 
 ---
 
-## 5. デプロイ・リビルド運用要件（Step 5 で本番接続）
+## 6. デプロイ・リビルド運用要件（Step 5 で本番接続）
 
 - **リポジトリ更新時（自動）**: GitHub の `main` ブランチへのマージ／更新（またはタグ付与）で Netlify が自動ビルド＆デプロイ。
 - **Notion コンテンツ更新時（手動・任意タイミング）**: 執筆途中の自動公開を防ぐため自動連動は行わず、以下の手動トリガーを設ける：
