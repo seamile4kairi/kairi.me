@@ -38,7 +38,7 @@
 
 各 DB は Notion インテグレーション `kairi.me` に個別接続されている。
 
-### ① `Topics` DB (`NOTION_TOPICS_DB_ID=be408ea0b69f4e368886ac76748a346c`)
+### ① `Topics` DB（環境変数 `NOTION_TOPICS_DB_ID` で指定）
 - **掲出対象条件**: `Status` が **`公開中`** または **`更新予定`** のみ（`下書き`・`準備完了`・`公開終了` は除外）。
 - **ソート**: `Date` 降順（新しい順）。
 - **主要プロパティ**:
@@ -57,15 +57,15 @@
   - ページ `icon`: `Event` のアイコンソース（絵文字 / Notion 標準アイコン SVG / 画像）
   - ページ本文ブロック: `/topic/[id]` の詳細解説本文
 
-### ② `Skills` DB (`NOTION_SKILLS_DB_ID=dba19dd3ad0a483eb482599e0832dc9d`)
+### ② `Skills` DB（環境変数 `NOTION_SKILLS_DB_ID` で指定）
 - **主要プロパティ**: `Name` (title), `Slug` (rich_text)
 - **並び順同期**: Notion API v5 の `views.list` / `views.queries.create` を用い、Notion テーブルビュー上の手動並び順（`企画` → `提案・折衝` → `調査・分析` → `進行管理` → `情報設計` → `体験設計` → `技術設計` → `開発・実装` …）をフィルターボタンおよびカード内タグ順の両方に自動反映している。
 
-### ③ `Organizations` DB (`NOTION_ORGANIZATIONS_DB_ID=5d0fec8872fa43208b824016e15c324c`)
+### ③ `Organizations` DB（環境変数 `NOTION_ORGANIZATIONS_DB_ID` で指定）
 - **主要プロパティ**: `Name` (title), `Slug` (rich_text), `Date` (date), `JobTitle` (rich_text), `Link` (url), `RelatedTopics` (relation)
 - **ページ本文ブロック**: `/belongs/[slug]` 上で組織概要・ポジション・取り組み内容として描画。
 
-### ④ `Auth` DB (`NOTION_ACCESS_REQUESTS_DB_ID=434db75d78408052b92dd8afb888fe38`)
+### ④ `Auth` DB（環境変数 `NOTION_ACCESS_REQUESTS_DB_ID` で指定）
 - **プロパティ構成**:
   - `Name` (title): 申請者のお名前・ご所属 / 事前発行先の識別名（※コード側は `type === 'title'` を自動検出）
   - `Status` (status): `Pending`（初期値） / `Approved` / `Revoked`
