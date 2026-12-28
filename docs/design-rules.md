@@ -143,6 +143,8 @@ Step 5-A では既存 CSS（[src/styles/dads-base.css](../src/styles/dads-base.c
 | `MetaRow` | `Viewport=Desktop \| Mobile` | `.meta-dl__row`, `.belongs-meta__row` |
 | `Icon/*`（Material Symbols） | `Icon/Business`, `Icon/Award`, `Icon/Event`, `Icon/Lock`（`INSTANCE_SWAP` 用） | Notion `page.icon` / インライン SVG（DADS 準拠 Material Symbols） |
 
+※ 閲覧申請モーダル（[AuthRequestDialog.svelte](../src/components/AuthRequestDialog.svelte)）は `Button` や入力要素を組み合わせた複合ビューのため、Step 5-A 時点では `02 Components` ではなく `03 Screens` 上の画面フレーム（申請フォーム／申請完了の 2 状態）として配置している。
+
 - **アイコン運用方針（Material Symbols）**: DADS の標準アイコンセットである **Material Symbols** を基本とし、Figma 側では `02 Components` に単一コンポーネント（`Icon/*`）として登録して `INSTANCE_SWAP` で差し替える（アイコンごとに Variant を増やさない）。実装側の Event 行アイコンは Notion の `page.icon`（絵文字 / Notion 標準アイコン / 画像）を優先描画し、未設定時のフォールバックやサイト内 UI アイコン（鍵アイコン等）に Material Symbols を用いる。今後アイコンを増やす際は、Google Fonts（Material Symbols）または公式 Figma プラグインからインポートし、`Icon/<Name>` 命名＋Semantic 変数バインドで統一する。
 
 ### 4.2 実装時に厳守すべき UI / a11y 制約（Figma 変更時のチェックリスト）
@@ -175,5 +177,5 @@ Step 5-A では **Code Connect ファイルの導入をスコープ外（別タ�
 
 - **ベストタイミング**: **Step 5-B-2（既存画面 UI ブラッシュアップ）完了後 〜 Step 5-B-3（新規セクション追加）着手前**
   - この時点で既存コンポーネントの見た目・Variant・Props が固まり、かつ Step 5-B-3 以降で新規セクションや継続改修を行う際に `get_design_context` から実装コンポーネントを直接参照できるメリットが生まれる。
-- **初期導入の推奨対象（最小 5 コンポーネント）**:
-  - `Button`, `FilterChip`, `TimelineWorkCard`, `TimelineEventItem`, `AuthRequestDialog`（再利用頻度が高く Props / Variant の対応が明確なものから段階導入する）。
+- **初期導入の推奨対象（最小 4〜5 コンポーネント）**:
+  - `02 Components` 登録済みの主要 4 種（`Button`, `FilterChip`, `TimelineWorkCard`, `TimelineEventItem`）から段階導入する。なお `AuthRequestDialog` は現在 `03 Screens` 上の画面フレーム構成のため、Step 5-B-2 完了後のコンポーネント化要否とあわせて対象に含めるか判断する（Svelte 5 向けマッピング方式および Figma プラン要件も同時期に確認）。
