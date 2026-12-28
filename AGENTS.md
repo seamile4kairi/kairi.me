@@ -58,8 +58,10 @@ npm run preview    # ビルド成果物のプレビュー
   - `main` ブランチはマージ＆リリース専用とし、直接作業コミットを積まない。
   - **Step 4 完了まで**: `init` ブランチ上で作業し、まとまった段階で `main` へ PR を作成する。
   - **Step 5 以降（公開後の継続運用含む）**: タスク・機能・デザイン差分ごとに `main` から個別ブランチを切り、まとまり次第 `main` へ PR を出す（GitHub Flow）。
+  - **マージ後のブランチ整理**: マージ済みリモートブランチは削除する（GitHub リポジトリ設定の「Automatically delete head branches」を有効化して自動削除運用とする）。
 - **チャット運用と推奨モデル・推論強度の目安**:
   - 基本的に **「1 タスク（≒1 ブランチ）＝ 1 チャット」** で区切り、コンテキストの肥大化・混線を防ぐ。
+  - **PM チャット ↔ 作業チャットの連携規約**: 独立したトップレベルチャット同士の直接メッセージ送信は行わず、**GitHub PR（本文・コメント）を両チャット間の正の連携ボード**とする。作業チャットは PR 本文にコード外成果物・次タスクへの申し送りまで自己完結する形で記載して PR URL（および短い監査依頼文）を提示し、PM チャットは監査結果を PR コメントへ残す。作業チャットは `gh pr view` で PR コメントを直接参照して修正対応する。
   - **複数ファイルにまたがる実装・認証／インフラ設定・Figma MCP 連携・設計相談**: `Gemini 4 Neon（High）`
   - **細かい CSS 微調整・文言修正・1〜2 ファイルの軽微な改修ループ**: `Gemini 4 Hydrogen（Medium / High）`
   - **難解な不具合調査・大幅な構造設計の見直し**: `Gemini 4 Neon（Extra）` または `Gemini 4 Carbon（High）`
@@ -68,7 +70,8 @@ npm run preview    # ビルド成果物のプレビュー
   - 意図・責務が異なる変更は 1 コミットに混ぜず、論理単位で分割してコミットする。
 - **PR 運用（人間レビュー＋将来の AI 自動検証の両立）**:
   - PR タイトルにもコミット規約と同じプレフィックス（`[add]`, `[fix]`, `[modify]`, `[improve]`, `[clean]`）を付与する。
-  - PR 本文は [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) に従い、**「意図（Why）」「主な変更点（What）」「設計判断・スコープ外（Out of Scope）」「検証結果（チェックリスト＋実測事実）」「デプロイ・運用メモ（Deploy Notes）」** を漏れなく構造化して記載する。
+  - PR 本文は [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) に従い、**「意図（Why）」「主な変更点（What）」「設計判断・スコープ外（Out of Scope）」「検証結果（チェックリスト＋実測事実）」「デプロイ・運用メモ（Deploy Notes）」「PM / 次タスクへの申し送り（Handoff Notes）」** を漏れなく構造化して記載する。
+  - `docs/handoff-roadmap.md` を更新する PR では、冒頭の「最終更新」表記も必ず最新フェーズへ併せて更新する。
   - PR のタイトル・本文の事前確認は不要（PR 本体で直接確認・必要なら後から編集できるため、作成指示を受けたらそのまま作成して URL を報告する）。
 - **コミットメッセージ規約**:
   - 1行目にプレフィックス＋端的な要約を書き、空行を挟んで箇条書きで変更点を示す。
@@ -91,7 +94,8 @@ npm run preview    # ビルド成果物のプレビュー
 
 ## 7. 詳細ドキュメント参照先
 
-作業再開時は必ず以下の2文書を先に読み込むこと：
+作業再開時は必ず以下の文書を先に読み込むこと：
 
 - [docs/requirements-and-architecture.md](docs/requirements-and-architecture.md) — 確定済み要件・URL 設計・Notion DB 構造・データ＆画像パイプライン仕様
-- [docs/handoff-roadmap.md](docs/handoff-roadmap.md) — Step 1〜3 の実装済み範囲と、Step 4（認証・通知）・Step 5（Figma 連携・デプロイ）の引き継ぎ事項・未決検討ポイント
+- [docs/handoff-roadmap.md](docs/handoff-roadmap.md) — Step 1〜4 の実装済み範囲と、Step 5（Figma 連携・Netlify デプロイ・デザイン刷新・本公開）の進捗・引き継ぎ事項
+- [docs/design-rules.md](docs/design-rules.md) — Figma ファイル構成・DADS ベース Variables／Styles・コンポーネント対応表・a11y／機密分離規約
