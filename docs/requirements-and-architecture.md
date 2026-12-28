@@ -117,7 +117,7 @@
    - **公開 `Work` カバー**: `800x450` `.webp` に圧縮し `public/thumbs/<id>.webp` へ出力。
    - **非公開 `Work` カバー**:
      - 公開用マスク画像: 一度 `40x23px` に縮小して文字・細部ロゴを不可逆的に潰したうえで `800x450` 拡大＋`blur(14)` をかけた `public/thumbs/<id>-masked.webp` を出力。UI 上では通常時 CSS `grayscale(100%)` でブランドカラー連想を抑え、`:hover` / `:focus-within` 時のみ淡く色味を覗かせる。
-     - 認証後用の実画像: 公開外の `.cache/private-thumbs/<id>.webp` に保存（Step 4 で保護配信予定）。
+     - 認証後用の実画像: 公開外の `.cache/private-thumbs/<id>.webp` に保存（Step 4 で実装済み、`/api/media/[file]` 経由で保護配信）。
    - **カバー未設定 / 取得失敗時フォールバック**: `src/assets/no-image.svg`（将来 `src/assets/no-image.png` を配置すればそちらが自動優先）から `/thumbs/no-image.webp` を生成して適用。
    - **非公開テキスト・本文マニフェスト**: 公開外の `.cache/private-topics.json` に出力。
 
