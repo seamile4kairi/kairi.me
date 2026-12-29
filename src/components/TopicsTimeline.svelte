@@ -178,16 +178,16 @@
 <style>
   .timeline-root {
     display: grid;
-    gap: 1.5rem;
+    gap: 1.75rem;
   }
 
   .filter-panel {
     display: grid;
     gap: 1rem;
     padding: 1.25rem;
-    border: 1px solid var(--color-neutral-solid-gray-200);
-    border-radius: var(--border-radius-12);
-    background-color: var(--color-neutral-solid-gray-50);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-surface);
+    background-color: var(--color-bg-subtle);
   }
 
   .filter-group {
@@ -204,9 +204,9 @@
   }
 
   .filter-group__label {
-    color: var(--color-neutral-solid-gray-700);
+    color: var(--color-text-secondary);
     font-size: var(--font-size-14);
-    font-weight: var(--font-weight-700);
+    font-weight: var(--font-weight-bold);
   }
 
   .filter-group__controls {
@@ -222,28 +222,41 @@
     justify-content: center;
     min-block-size: 2.25rem;
     min-inline-size: 2.25rem;
-    padding: 0.375rem 0.875rem;
-    border: 1px solid var(--color-neutral-solid-gray-300);
-    border-radius: var(--border-radius-full);
-    background-color: var(--color-neutral-white);
-    color: var(--color-neutral-solid-gray-800);
+    padding: 0.375rem 0.9375rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background-color: var(--color-bg-surface);
+    color: var(--color-text-body);
     font: inherit;
     font-size: var(--font-size-14);
-    font-weight: var(--font-weight-700);
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-130);
+    box-shadow: var(--shadow-control);
     cursor: pointer;
-    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    transition:
+      background-color 0.14s ease,
+      border-color 0.14s ease,
+      color 0.14s ease,
+      box-shadow 0.14s ease;
   }
 
   .filter-chip:hover {
-    border-color: var(--color-key-900);
-    background-color: var(--color-key-50);
+    border-color: var(--color-accent-border);
+    background-color: var(--color-accent-primary-subtle);
+    color: var(--color-accent-primary);
   }
 
   .filter-chip[aria-pressed='true'] {
-    border-color: var(--color-key-900);
-    background-color: var(--color-key-900);
-    color: var(--color-neutral-white);
+    border-color: var(--color-action-primary);
+    background-color: var(--color-action-primary);
+    color: var(--color-text-inverse);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .filter-chip[aria-pressed='true']:hover {
+    border-color: var(--color-action-primary-hover);
+    background-color: var(--color-action-primary-hover);
+    color: var(--color-text-inverse);
   }
 
   .filter-reset-btn {
@@ -253,43 +266,43 @@
     padding: 0.375rem 0.5rem;
     border: 0;
     background: transparent;
-    color: var(--color-key-900);
+    color: var(--color-accent-primary);
     font: inherit;
     font-size: var(--font-size-14);
-    font-weight: var(--font-weight-700);
+    font-weight: var(--font-weight-medium);
     text-decoration: underline;
     text-underline-offset: 0.2em;
     cursor: pointer;
   }
 
   .filter-reset-btn:hover:not(:disabled) {
-    color: var(--color-key-1000);
+    color: var(--color-accent-primary-hover);
     text-decoration-thickness: 0.125rem;
   }
 
   .filter-reset-btn:disabled {
-    color: var(--color-neutral-solid-gray-420);
+    color: var(--color-text-disabled);
     text-decoration: none;
     cursor: default;
   }
 
   .timeline-status {
     margin: 0;
-    color: var(--color-neutral-solid-gray-600);
+    color: var(--color-text-muted);
     font-size: var(--font-size-14);
   }
 
   .timeline-empty {
     padding: 2rem;
-    border: 1px dashed var(--color-neutral-solid-gray-300);
-    border-radius: var(--border-radius-8);
-    color: var(--color-neutral-solid-gray-600);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-surface);
+    color: var(--color-text-muted);
     text-align: center;
   }
 
   .timeline-years {
     display: grid;
-    gap: 2.5rem;
+    gap: 3rem;
   }
 
   .year-section {
@@ -299,7 +312,7 @@
 
   @media (min-width: 48em) {
     .year-section {
-      grid-template-columns: 5rem 1fr;
+      grid-template-columns: 5.5rem 1fr;
       align-items: start;
       gap: 1.5rem;
     }
@@ -307,10 +320,13 @@
 
   .year-section__heading {
     margin: 0;
-    color: var(--color-neutral-solid-gray-900);
-    font-family: var(--font-family-mono);
-    font-size: var(--font-size-22);
-    line-height: var(--line-height-130);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-display);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--font-size-26);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: var(--letter-spacing-display);
+    line-height: var(--line-height-120);
   }
 
   @media (min-width: 48em) {
@@ -322,11 +338,11 @@
 
   .year-section__list {
     display: grid;
-    gap: 1rem;
+    gap: 1.125rem;
     list-style: none;
     margin: 0;
     padding: 0 0 0 1.25rem;
-    border-inline-start: 2px solid var(--color-neutral-solid-gray-200);
+    border-inline-start: 1px solid var(--color-border-default);
   }
 
   .year-section__item {
@@ -336,12 +352,18 @@
   .year-section__item::before {
     content: '';
     position: absolute;
-    inset-inline-start: calc(-1.25rem - 0.375rem - 1px);
+    inset-inline-start: calc(-1.25rem - 0.375rem - 0.5px);
     inset-block-start: 1.125rem;
     inline-size: 0.75rem;
     block-size: 0.75rem;
-    border-radius: var(--border-radius-full);
-    background-color: var(--color-neutral-white);
-    border: 2px solid var(--color-key-800);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg-canvas);
+    border: 2px solid var(--color-accent-border);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filter-chip {
+      transition: none;
+    }
   }
 </style>

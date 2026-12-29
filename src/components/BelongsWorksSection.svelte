@@ -53,6 +53,6 @@
 
   .empty-works {
     margin: 0;
-    color: var(--color-neutral-solid-gray-600);
+    color: var(--color-text-muted);
   }
 </style>
