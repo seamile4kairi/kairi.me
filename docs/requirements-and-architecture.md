@@ -125,7 +125,7 @@
 
 ## 6. デプロイ・リビルド運用要件（Step 5-C 構築済み）
 
-- **仮公開サイト**: `kairime-whois`（`https://kairime-whois.netlify.app`）。本公開（`kairi.me` 独自ドメイン切替）までは `netlify.toml` の `[[headers]]` で `X-Robots-Tag: noindex, nofollow` を付与し、本公開時に同ブロックを削除する。
+- **仮公開サイト**: `kairime-whois`（`https://kairime-whois.netlify.app`）。本公開（`kairi.me` 独自ドメイン切替）までは `netlify.toml` で ① `[[headers]]` による `X-Robots-Tag: noindex, nofollow`、② `[[redirects]]` による `https://kairime-whois.netlify.app/*` → `https://kairi.me/`（`status = 302`, `force = true`）を設定し、PR の Deploy Preview（`deploy-preview-<N>--kairime-whois.netlify.app`）および `main--kairime-whois.netlify.app` / パーマリンクのみ確認できる構成とする。本公開時に ① を削除し、② を `status = 301`・`to = "https://kairi.me/:splat"` へ変更する。
 - **リポジトリ更新時（自動）**: GitHub の `main` ブランチへのマージで Netlify が自動ビルド＆デプロイ。PR ごとに Deploy Preview を自動生成（公開リポジトリのため `Untrusted deploys policy: Require approval` を設定）。
 - **Notion コンテンツ更新時（手動・任意タイミング）**: 執筆途中の自動公開を防ぐため自動連動は行わず、以下の手動トリガーを用いる：
   1. **主導線**: GitHub Actions `.github/workflows/rebuild.yml`（`workflow_dispatch` 手動実行）→ GitHub Actions Secrets `NETLIFY_BUILD_HOOK_URL` へ POST
