@@ -1,0 +1,30 @@
+name: Rebuild Netlify Site
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  trigger-build:
+    name: Trigger Netlify Build Hook
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Call Netlify Build Hook
+        env:
+          BUILD_HOOK_URL: ${{ secrets.NETLIFY_BUILD_HOOK_URL }}
+        run: |
+          if [ -z "$BUILD_HOOK_URL" ]; then
+            echo "::error::GitHub Actions Secret 'NETLIFY_BUILD_HOOK_URL' is not set."
+            exit 1
+          fi
+          case "$BUILD_HOOK_URL" in
+            https://api.netlify.com/build_hooks/*) ;;
+            *)
+              echo "::error::NETLIFY_BUILD_HOOK_URL must start with https://api.netlify.com/build_hooks/"
+              exit 1
+              ;;
+          esac
+          curl --fail --silent --show-error -X POST -d '{}' "$BUILD_HOOK_URL"
+          echo "Netlify build hook triggered successfully."
