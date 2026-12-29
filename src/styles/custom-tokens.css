@@ -1,0 +1,135 @@
+/*
+ * kairi.me 独自デザイントークン（Semantic 変数レイヤー）
+ *
+ * 方針:
+ * - DADS（@digital-go-jp/design-tokens）の Primitive 変数は直接上書きせず、
+ *   Figma `Semantic` コレクションと 1:1 対応する Semantic 変数を定義する。
+ * - コンセプト: 淡い生成り紙面 × 墨黒 × ベロ藍（北斎『富嶽三十六景 登戸浦』由来の深い紺）
+ *   - 背景（#F8F7F4）とカード面（#FDFCFA）の明度差を抑え、純白のギラつきを排除
+ *   - 読む面・器（カード・モーダル等）: シャープな角丸（4px / 最小 2px）＋微かな接地影
+ *   - 押す部品（ボタン・チップ等）: 完全ピル型（9999px）＋控えめな立体影
+ * - すべてのテキスト／インタラクティブ境界は WCAG AA（文字 4.5:1 以上・UI 境界 3:1 以上）を満たす。
+ *
+ * NOTE: OS のテキスト拡大設定（<meta name="text-scale" content="scale">）を尊重するため、
+ * html / :root に固定の font-size は指定しない。
+ */
+
+:root {
+  /* ==========================================================================
+   * 1. Background（白寄りの淡い生成り下地 × 生成り寄りカード面で段差を静かに）
+   * ========================================================================== */
+  --color-bg-canvas: #f8f7f4;
+  --color-bg-surface: #fdfcfa;
+  --color-bg-subtle: #f2f0eb;
+  --color-bg-muted: #eae7e0;
+  --color-bg-code: #21201d;
+  --color-bg-badge-dark: #2e2d29;
+  --color-bg-pill-overlay: rgba(26, 25, 23, 0.78);
+  --color-bg-backdrop: rgba(26, 25, 23, 0.56);
+
+  /* ==========================================================================
+   * 2. Text（墨黒ベース・全組み合わせ WCAG AA 4.5:1 以上）
+   * ========================================================================== */
+  --color-text-primary: #1a1917;   /* 対 surface 17.13:1 */
+  --color-text-body: #2e2d29;      /* 対 canvas  12.87:1 */
+  --color-text-secondary: #57544d; /* 対 subtle   6.63:1 */
+  --color-text-muted: #6b675e;     /* 対 subtle   4.95:1 */
+  --color-text-disabled: #9e9a90;
+  --color-text-inverse: #fdfcfa;
+
+  /* ==========================================================================
+   * 3. Border（主張しすぎない極細ウォームライン）
+   * ========================================================================== */
+  --color-border-subtle: #eceae3;
+  --color-border-default: #e2dfd7;
+  --color-border-strong: #ccc8be;
+  --color-border-input: #6f6b62;          /* 対 surface 5.18:1 (WCAG 1.4.11 >= 3:1) */
+  --color-border-input-readonly: #8a857a; /* 対 surface 3.58:1 (WCAG 1.4.11 >= 3:1) */
+
+  /* ==========================================================================
+   * 4. Action / Accent / Link（案 B: 墨黒主体＋ベロ藍［登戸浦の海］を差し色）
+   *    ※ 案 A（藍ボタン統一）を試す場合は --color-action-primary* を
+   *       --color-accent-primary* へ差し替えるだけで一括切替可能
+   * ========================================================================== */
+  --color-action-primary: #1a1917;
+  --color-action-primary-hover: #33312d;
+  --color-action-primary-subtle: #f2f0eb;
+
+  --color-accent-primary: #1e4b7a;       /* ベロ藍：対 surface 8.74:1 / 対 canvas 8.37:1 */
+  --color-accent-primary-hover: #133457; /* 濃ベロ藍：対 surface 12.6:1 */
+  --color-accent-primary-subtle: #ecf1f7;
+  --color-accent-border: #316091;        /* 中ベロ藍：対 surface 6.38:1 */
+  --color-link-visited: #634175;         /* 対 canvas  7.71:1 */
+
+  /* ==========================================================================
+   * 5. Focus（DADS 準拠：黒枠＋黄ハローで生成り・白・藍すべての上で高視認性）
+   * ========================================================================== */
+  --color-focus-outline: #1a1917;
+  --color-focus-halo: #f2c94c;
+
+  /* ==========================================================================
+   * 6. Status（生成り紙面に調和する落ち着いたトーン・全組み合わせ AA クリア）
+   * ========================================================================== */
+  --color-status-success-bg: #edf5f0;
+  --color-status-success-border: #2a6b43;
+  --color-status-success-text: #1b4d2e;
+
+  --color-status-warning-bg: #fbf5e6;
+  --color-status-warning-border: #8a6100;
+  --color-status-warning-text: #1a1917;
+
+  --color-status-error-bg: #fdf2f2;
+  --color-status-error-border: #a62626;
+  --color-status-error-text: #a62626;
+
+  /* ==========================================================================
+   * 7. Radius（形状による役割分離：読む面＝4px / 最小 2px、押す部品＝完全ピル）
+   * ========================================================================== */
+  --radius-xs: 0.125rem;                       /* 2px: タグ・バッジ・インラインコード */
+  --radius-surface: var(--border-radius-4);    /* 4px: カード・枠・モーダル・画像・入力欄 */
+  --radius-control: var(--border-radius-full); /* 9999px: ボタン・フィルターチップ */
+  --radius-pill: var(--border-radius-full);    /* 9999px: 円形アイコン・タイムラインドット */
+
+  /* ==========================================================================
+   * 8. Elevation（控えめな「押せる感」を伝えるウォーム墨色多層シャドウ）
+   * ========================================================================== */
+  --shadow-card:
+    0 1px 2px rgba(26, 25, 23, 0.05),
+    0 1px 3px rgba(26, 25, 23, 0.03);
+  --shadow-card-hover:
+    0 6px 16px -2px rgba(26, 25, 23, 0.09),
+    0 2px 6px -1px rgba(26, 25, 23, 0.05);
+  --shadow-control: 0 1px 2px rgba(26, 25, 23, 0.08);
+  --shadow-control-hover: 0 2px 6px rgba(26, 25, 23, 0.14);
+  --shadow-toast:
+    0 8px 24px -4px rgba(26, 25, 23, 0.14),
+    0 2px 8px -2px rgba(26, 25, 23, 0.08);
+  --shadow-dialog:
+    0 16px 40px -8px rgba(26, 25, 23, 0.2),
+    0 4px 12px -2px rgba(26, 25, 23, 0.08);
+
+  /* ==========================================================================
+   * 9. Typography（DM Sans + Zen Kaku Gothic New / 4 段階ウェイト 400・500・700・900）
+   * ========================================================================== */
+  --font-family-display:
+    'DM Sans',
+    'Zen Kaku Gothic New',
+    system-ui,
+    sans-serif;
+  --font-family-body:
+    'DM Sans',
+    'Zen Kaku Gothic New',
+    system-ui,
+    sans-serif;
+  --font-family-code:
+    ui-monospace,
+    monospace;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --font-weight-black: 900;
+
+  --letter-spacing-display: -0.025em;
+  --letter-spacing-heading: -0.015em;
+}
