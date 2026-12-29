@@ -27,8 +27,11 @@ Figma Starter（無料）プランの 1 ファイル上限（3 ページ）に�
 
 - **Step 5-A 時点（Starter 無料プランで検証済み）**:
   - 新規ファイル作成（`create_new_file`）、3 ページ構成、Variables 3 コレクション（各 1 Mode・計 90 変数）の登録および値更新（`setValueForMode`）、Text/Effect Styles 作成、コンポーネント＆全 10 画面生成まで Starter プランで完走できることを確認済み。
-- **Professional プラン（Full シート・月払い）への切替目安**:
-  1. Step 5-B の往復設計で **MCP 呼び出しレート制限** に達したタイミング
+- **Step 5-B-1 時点の運用状況**:
+  - コード側（`src/styles/custom-tokens.css`）の独自トークン確定後の Figma 反映フェーズで、Starter 無料プランの **MCP 呼び出しレート制限（`mcp_rate_limit_paywall`）** に到達。
+  - **決定方針**: Step 5-B-1 はコード・ドキュメントを正として先行完了し、**Step 5-B-2 冒頭で Figma Professional プラン（Full シート・月払い）へ切替 → 5-B-1 確定トークン／スタイルの Figma 一括同期＆`03 Screens` 全 10 画面の WCAG AA 検証** を最初のタスクとして実施する（なお `DM Sans`・`Zen Kaku Gothic New` 全 4 ウェイトが Figma 標準ロード可能であることは 5-B-1 で検証済み）。
+- **Professional プラン（Full シート・月払い）への切替目安（確定）**:
+  1. Step 5-B の往復設計で **MCP 呼び出しレート制限** に達したタイミング（← 5-B-1 で到達済みのため 5-B-2 冒頭で切替）
   2. ページを 4 ページ以上へ分割したい、または **チームライブラリ公開** や **複数 Variable Modes** が必要になったタイミング
 - **Google Workspace 管理メモ**:
   - `kairi.me`（Google Workspace）環境では、Gemini Admin Console の `MCP サーバー > 許可されるサーバー構成` に 1 件でも個別サーバーを定義するとホワイトリストモードとなり、プラグイン登録名（`figma_figma` 等）と不一致のサーバーが `disabled by admin` で遮断される。個人ドメイン運用では同欄を空（制限なし）またはプラグイン実サーバー名に一致させて運用する。
@@ -66,60 +69,80 @@ UI ピッカーから直接選択されない基礎パレット層。DADS v2.1.0
 | `color/yellow/*` | `50`, `300`, `700`, `900` | `var(--color-primitive-yellow-*)` |
 | `color/magenta/*` | `900` | `var(--color-primitive-magenta-900)` |
 
-### 3.2 Collection 2: `Semantic`（Mode: `Light` / 34 変数 / すべて `Primitives` への Alias）
+### 3.2 Collection 2: `Semantic`（Mode: `Light` / 38 変数 / Step 5-B-1 確定値）
 
-**Step 5-B-1（独自トーン・目に優しいライト配色への調整）では、この `Semantic` 層の Alias 先（または新規追加する調整済み Primitive）を差し替えることで全コンポーネント・全画面へ一括反映します。**
+**Step 5-B-1 で独自トーン（コンセプト：「淡い生成り紙面 × 墨黒 × ベロ藍［葛飾北斎『富嶽三十六景 登戸浦』由来の深い紺］」）の確定値をコード側 [src/styles/custom-tokens.css](../src/styles/custom-tokens.css) へ導入済みです。**  
+DADS の Primitive 変数（`--color-neutral-white` 等）は上書きせず、下記 Semantic CSS 変数と Figma `Semantic` コレクションを 1:1 対応させます（Figma 側への反映・`Primitives` 追加は Step 5-B-2 冒頭で一括同期予定。Step 5-A の 34 変数に加え、`color/action/primary*` 3 変数と `color/status/warning-text` 1 変数の計 4 変数を追加）。
 
-| カテゴリ | トークン名 | Step 5-A 初期 Alias（素の DADS） | 主な用途・Scopes |
-| :--- | :--- | :--- | :--- |
-| **Background** | `color/bg/canvas` | `color/neutral/white` | ページ全体背景（`FRAME_FILL`, `SHAPE_FILL`） |
-| | `color/bg/surface` | `color/neutral/white` | カード・ヘッダー・モーダル面 |
-| | `color/bg/subtle` | `color/neutral/solid-gray/50` | フィルター枠・Event 行・フッター・タグ・コールアウト |
-| | `color/bg/muted` | `color/neutral/solid-gray/100` | サムネイル背景・ホバー面 |
-| | `color/bg/code` | `color/neutral/solid-gray/900` | コードブロック背景（`pre`） |
-| | `color/bg/badge-dark` | `color/neutral/solid-gray/800` | 限定公開バッジ |
-| | `color/bg/pill-overlay` | `color/neutral/opacity-gray/800` | サムネイル上「限定公開」ピル |
-| | `color/bg/backdrop` | `color/neutral/opacity-gray/600` | `<dialog>::backdrop` |
-| **Text** | `color/text/primary` | `color/neutral/solid-gray/900` | 見出し・強調ラベル（`TEXT_FILL`） |
-| | `color/text/body` | `color/neutral/solid-gray/800` | 本文テキスト |
-| | `color/text/secondary` | `color/neutral/solid-gray/700` | 補助説明・引用・タグ文字 |
-| | `color/text/muted` | `color/neutral/solid-gray/600` | 日付・注釈・フッター |
-| | `color/text/disabled` | `color/neutral/solid-gray/420` | 無効状態（リセットボタン等） |
-| | `color/text/inverse` | `color/neutral/white` | 濃色ボタン・バッジ上テキスト |
-| **Border** | `color/border/subtle` | `color/neutral/solid-gray/100` | Event 行枠・サムネ区切り線（`STROKE_COLOR`） |
-| | `color/border/default` | `color/neutral/solid-gray/200` | カード・ヘッダー・テーブル・区切り線 |
-| | `color/border/strong` | `color/neutral/solid-gray/300` | モーダル枠・チップ枠・ロックゲート枠 |
-| | `color/border/input` | `color/neutral/solid-gray/600` | 入力フォーム枠（`input`, `textarea`） |
-| | `color/border/input-readonly` | `color/neutral/solid-gray/500` | 控え URL 枠・通知閉じるボタン枠 |
-| **Accent / Link** | `color/accent/primary` | `color/blue/900` (`--color-key-900`) | 主要ボタン・選択チップ・リンク |
-| | `color/accent/primary-hover` | `color/blue/1000` (`--color-key-1000`) | ホバー時の主要アクション |
-| | `color/accent/primary-subtle` | `color/blue/50` (`--color-key-50`) | Secondary ボタン・チップのホバー背景 |
-| | `color/accent/border` | `color/blue/800` (`--color-key-800`) | カード hover 枠・タイムラインドット |
-| | `color/link/visited` | `color/magenta/900` | 訪問済みリンク |
-| **Focus** | `color/focus/outline` / `halo` | `neutral/black` / `yellow/300` | DADS 準拠フォーカスリング（黒枠＋黄ハロー） |
-| **Status** | `color/status/success-*` | `green/50`, `800`, `1000` | 承認済みピル・成功トースト |
-| | `color/status/warning-*` | `yellow/50`, `700` | 承認待ちピル・再確認ステータス |
-| | `color/status/error-*` | `red/50`, `800` | バリデーションエラー・エラートースト |
+> すべての文字色・背景色の組み合わせは WCAG 2.1 AA（文字 4.5:1 以上、入力・UI 境界 3.0:1 以上）を算出検証済み。
 
-### 3.3 Collection 3: `Layout & Radius`（Mode: `Value` / 20 変数）
+| カテゴリ | Figma Semantic トークン名 | CSS 変数（[custom-tokens.css](../src/styles/custom-tokens.css)） | Step 5-B-1 確定値 | 主な用途・コントラスト基準 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Background** | `color/bg/canvas` | `--color-bg-canvas` | `#F8F7F4` | ページ全体下地（白寄りの淡い生成り） |
+| | `color/bg/surface` | `--color-bg-surface` | `#FDFCFA` | 押せるカード・ヘッダー・モーダル（純白のギラつきを抑えた生成り白） |
+| | `color/bg/subtle` | `--color-bg-subtle` | `#F2F0EB` | 影なしの沈み面（フィルター枠・非リンク Event・タグ・フッター・コールアウト） |
+| | `color/bg/muted` | `--color-bg-muted` | `#EAE7E0` | サムネイル背景・補助ボタン hover 面 |
+| | `color/bg/code` | `--color-bg-code` | `#21201D` | コードブロック背景（`pre`） |
+| | `color/bg/badge-dark` | `--color-bg-badge-dark` | `#2E2D29` | 限定公開バッジ |
+| | `color/bg/pill-overlay` | `--color-bg-pill-overlay` | `rgba(26, 25, 23, 0.78)` | サムネイル上「限定公開」ピル |
+| | `color/bg/backdrop` | `--color-bg-backdrop` | `rgba(26, 25, 23, 0.56)` | `<dialog>::backdrop` |
+| **Text** | `color/text/primary` | `--color-text-primary` | `#1A1917` | 見出し・強調ラベル（対 surface 17.13:1） |
+| | `color/text/body` | `--color-text-body` | `#2E2D29` | 本文テキスト（対 canvas 12.87:1） |
+| | `color/text/secondary` | `--color-text-secondary` | `#57544D` | 補助説明・引用・タグ文字（対 subtle 6.63:1） |
+| | `color/text/muted` | `--color-text-muted` | `#6B675E` | 日付・注釈・フッター（対 subtle 4.95:1） |
+| | `color/text/disabled` | `--color-text-disabled` | `#9E9A90` | 無効状態（リセットボタン等） |
+| | `color/text/inverse` | `--color-text-inverse` | `#FDFCFA` | 濃色ボタン・バッジ上テキスト |
+| **Border** | `color/border/subtle` | `--color-border-subtle` | `#ECEAE3` | 非リンク Event 行・サムネ区切り線・見出し下線 |
+| | `color/border/default` | `--color-border-default` | `#E2DFD7` | カード・モーダル・テーブル・タイムライン縦線 |
+| | `color/border/strong` | `--color-border-strong` | `#CCC8BE` | 未選択チップ枠・Secondary ボタン枠・トースト枠 |
+| | `color/border/input` | `--color-border-input` | `#6F6B62` | 入力フォーム枠（対 surface 5.18:1 / WCAG 1.4.11 >= 3:1） |
+| | `color/border/input-readonly` | `--color-border-input-readonly` | `#8A857A` | 控え URL 枠・通知閉じるボタン枠（対 surface 3.58:1） |
+| **Action（案 B：墨黒主体）** | `color/action/primary` *(新規)* | `--color-action-primary` | `#1A1917` | 主要ボタン・選択中フィルターチップ（対 inverse 17.13:1） |
+| | `color/action/primary-hover` *(新規)* | `--color-action-primary-hover` | `#33312D` | 主要アクション hover |
+| | `color/action/primary-subtle` *(新規)* | `--color-action-primary-subtle` | `#F2F0EB` | Secondary ボタン hover 背景 |
+| **Accent / Link（ベロ藍）** | `color/accent/primary` | `--color-accent-primary` | `#1E4B7A` | リンク・カード／Event hover 時タイトル（北斎『登戸浦』ベロ藍・対 surface 8.74:1） |
+| | `color/accent/primary-hover` | `--color-accent-primary-hover` | `#133457` | リンク hover（濃ベロ藍・対 surface 12.6:1） |
+| | `color/accent/primary-subtle` | `--color-accent-primary-subtle` | `#ECF1F7` | フィルターチップ hover 背景（淡ベロ藍） |
+| | `color/accent/border` | `--color-accent-border` | `#316091` | カード hover 枠・タイムラインドット（中ベロ藍・対 surface 6.38:1） |
+| | `color/link/visited` | `--color-link-visited` | `#634175` | 訪問済みリンク（落ち着いた紫・対 canvas 7.71:1） |
+| **Focus** | `color/focus/outline` | `--color-focus-outline` | `#1A1917` | DADS 準拠フォーカスリング（墨黒枠 `3px`） |
+| | `color/focus/halo` | `--color-focus-halo` | `#F2C94C` | DADS 準拠フォーカスリング（黄ハロー） |
+| **Status** | `color/status/success-bg` / `border` / `text` | `--color-status-success-*` | `#EDF5F0` / `#2A6B43` / `#1B4D2E` | 承認済みピル・成功トースト（文字対背景 8.9:1） |
+| | `color/status/warning-bg` / `border` / `text` *(text 新規)* | `--color-status-warning-*` | `#FBF5E6` / `#8A6100` / `#1A1917` | 承認待ちピル・再確認ステータス |
+| | `color/status/error-bg` / `border` / `text` | `--color-status-error-*` | `#FDF2F2` / `#A62626` / `#A62626` | バリデーションエラー・エラートースト（文字対背景 6.55:1） |
 
-- **角丸（`CORNER_RADIUS`）**: `radius/4`, `radius/6`, `radius/8`, `radius/12`, `radius/full`（DADS `--border-radius-*` に 1:1 対応）
+### 3.3 Collection 3: `Layout & Radius`（Mode: `Value` / 21 変数）
+
+- **形状による役割分離（Step 5-B-1 確定方針）**:
+  - **読む面・器（カード・フィルター枠・モーダル・画像・入力欄・Event 行）**: シャープな **`4px`**（`--radius-surface` = `radius/4`）、タグ・バッジ・インラインコードは最小 **`2px`**（`--radius-xs` = `radius/2` ※5-B-2 で Figma へ追加）。
+  - **純然たるアクション部品（Primary / Secondary ボタン・FilterChip・閉じるボタン・ステータス pill）**: 左右完全丸の **ピル型 `9999px`**（`--radius-control` = `radius/full`）。
+- **角丸（`CORNER_RADIUS`）**: `radius/2` *(5-B-2 追加)*, `radius/4`, `radius/6`, `radius/8`, `radius/12`, `radius/full`
 - **余白（`GAP`）**: `spacing/4`, `6`, `8`, `10`, `12`, `16`, `20`, `24`, `32`, `40`, `64`
 - **コンテナ幅（`WIDTH_HEIGHT`）**: `container/default`（1024）, `container/belongs`（896）, `container/detail`（768）, `container/dialog`（576）
 
-### 3.4 Text Styles & Effect Styles
+### 3.4 Typography & Elevation（Step 5-B-1 確定仕様）
 
-- **Text Styles（13 種）**:
-  - 和欧本文・見出し: `Noto Sans JP`（`Regular` 400 / `Bold` 700）— `Heading/H1 Desktop (36px/140%)`, `Heading/H1 Mobile (28px/140%)`, `Heading/H2 (24px/140%)`, `Heading/H3 (20px/140%)`, `Heading/Card Title (18px/150%)`, `Body/Lead (18px/170%)`, `Body/Regular (16px/170%)`, `Body/Bold (16px/150%)`, `Body/Prose (16px/175%)`, `UI/Small Regular (14px/150%)`, `UI/Small Bold (14px/130%)`
-  - 等幅: Figma 上では `Noto Sans Mono` 未搭載のため **`Roboto Mono`**（`Mono/Year Heading (22px Bold/130%)`, `Mono/Code (14px Regular/160%)`）で代替。実装 CSS 側は引き続き DADS の `var(--font-family-mono)` を使用する。
-- **Effect Styles（3 種）**: DADS 定義の 2 層ドロップシャドウをそのまま登録 — `Elevation/1`（カード hover）、`Elevation/3`（通知トースト）、`Elevation/4`（閲覧申請モーダル）。
+- **フォントファミリー＆ウェイト（Google Fonts 配信・Figma 標準搭載検証済み）**:
+  - 見出し・本文：`--font-family-display` / `--font-family-body` = `'DM Sans', 'Zen Kaku Gothic New', system-ui, sans-serif`
+  - コード・控え URL：`--font-family-code` = `ui-monospace, monospace`
+  - **4 段階ウェイト運用**: `400`（`--font-weight-regular`：本文・注釈）、`500`（`--font-weight-medium`：西暦・通常チップ・ロールタグ・非リンク Event・メタ項目名 `dt`・ナビ）、`700`（`--font-weight-bold`：H1〜H4・カードタイトル・ボタン・選択中チップ・バッジ）、`900`（`--font-weight-black`：サイトブランド `kairi.me`）
+  - **西暦の脱・等幅フォント**: `.year-section__heading` は等幅をやめ、プロポーショナル（`DM Sans`）＋ `font-variant-numeric: tabular-nums`（`26px` / Weight `500` / 字間 `-0.025em`）へ変更。`<time>` も `tabular-nums` を適用。
+  - **Text Styles（13 種 — Step 5-B-2 冒頭で Figma 側も `Zen Kaku Gothic New` / `DM Sans` へ同期）**:
+    - `Heading/H1 Desktop (clamp 32〜48px, 700, 120%, -2.5%)` / `Heading/H1 Mobile (32px, 700, 120%, -2.5%)` / `Heading/H2 (26px, 700, 130%, -1.5%)` / `Heading/H3 (20px, 700, 140%, -1.5%)` / `Heading/Card Title (18px, 700, 150%)` / `Year Heading (26px, 500, 120%, -2.5%, DM Sans)` / `Body/*` / `UI/*` / `Mono/Code (14px, 400, 160%)`
+- **Elevation（控えめな「押せる感」を伝えるウォーム墨色多層シャドウ）**:
+  - 押せるカード（`TimelineWorkCard`・インタラクティブ `TimelineEventItem`）のみ生成り白面 `#FDFCFA`＋極細枠＋微かな接地影を持ち、押せない補助面（フィルター枠・非リンク `Event` 行・タグ）は影なしの沈み面 `#F2F0EB` とすることで、視覚的にクリック可否を伝える。
+  - `--shadow-card`：`0 1px 2px rgba(26, 25, 23, 0.05), 0 1px 3px rgba(26, 25, 23, 0.03)`
+  - `--shadow-card-hover`：`0 6px 16px -2px rgba(26, 25, 23, 0.09), 0 2px 6px -1px rgba(26, 25, 23, 0.05)`（ホバー時は `translateY(-1px)` ＆ベロ藍枠へ変化、`prefers-reduced-motion` 対応）
+  - `--shadow-control` / `--shadow-control-hover`：ボタン・チップ用の微かな立体影
+  - `--shadow-toast`（Elevation/3 相当）／ `--shadow-dialog`（Elevation/4 相当）
 
-### 3.5 Step 5-B-1 での CSS 反映手順（予定）
+### 3.5 CSS 適用構造と Figma 同期ステータス
 
-Step 5-A では既存 CSS（[src/styles/dads-base.css](../src/styles/dads-base.css) 等）を変更しません。Step 5-B-1 では以下の順で Figma → コードへ反映します。
-
-1. Figma `01 Cover & Foundations` の `Semantic` コレクション（必要に応じて `Primitives` へソフトなライト階調を追加）を調整し、`03 Screens` 全 10 フレームでコントラスト比（WCAG AA 4.5:1 以上）と雰囲気を確認する。
-2. コード側に `src/styles/custom-tokens.css`（仮称）を追加し、`dads-base.css` の後段で Semantic 変数（または DADS 変数上書きレイヤー）を定義して各コンポーネントへ適用する。
+1. **コード側（Step 5-B-1 完了済み）**:
+   - [src/styles/custom-tokens.css](../src/styles/custom-tokens.css) を新設し、[src/layouts/BaseLayout.astro](../src/layouts/BaseLayout.astro) で [src/styles/dads-base.css](../src/styles/dads-base.css) の直後に読み込む構成へ移行済み。
+   - 既存 CSS（`dads-base.css`・`notion-content.css`）および全 `.astro` / `.svelte` コンポーネントの直接 DADS 色・角丸・影参照をすべて Semantic 変数へ張り替え完了（残存 0 件）。
+2. **Figma 側（Step 5-B-2 冒頭で実施）**:
+   - Starter プラン MCP レート制限到達により、Figma `KairiMe_Portfolio` への値反映（`Primitives` 追加・`Semantic` 38 変数化＆WEB Code Syntax 更新・`Layout & Radius` `radius/2` 追加・Text/Effect Styles 更新・`02 Components` 角丸／影更新・`03 Screens` 全 10 画面目視＆WCAG AA 検証）は **Step 5-B-2 冒頭（Professional プラン切替直後）の最初のタスク** として実施する。
 
 ---
 
