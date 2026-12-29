@@ -82,48 +82,48 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.25rem 0.625rem;
-    border: 1px solid var(--color-neutral-solid-gray-300);
-    border-radius: var(--border-radius-8);
-    background-color: var(--color-neutral-solid-gray-50);
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background-color: var(--color-bg-subtle);
     font-size: var(--font-size-14);
     line-height: var(--line-height-130);
   }
 
   .auth-pill--approved {
-    border-color: var(--color-semantic-success-2);
-    background-color: var(--color-primitive-green-50);
-    color: var(--color-primitive-green-1000);
+    border-color: var(--color-status-success-border);
+    background-color: var(--color-status-success-bg);
+    color: var(--color-status-success-text);
   }
 
   .auth-pill--pending {
-    border-color: var(--color-primitive-yellow-700);
-    background-color: var(--color-primitive-yellow-50);
-    color: var(--color-neutral-solid-gray-900);
+    border-color: var(--color-status-warning-border);
+    background-color: var(--color-status-warning-bg);
+    color: var(--color-status-warning-text);
   }
 
   .auth-pill__label {
-    font-weight: var(--font-weight-700);
+    font-weight: var(--font-weight-bold);
   }
 
   .auth-pill__meta {
-    font-weight: var(--font-weight-400);
+    font-weight: var(--font-weight-regular);
   }
 
   .auth-pill__action {
-    padding: 0.1875rem 0.5rem;
+    padding: 0.1875rem 0.625rem;
     border: 1px solid currentColor;
-    border-radius: var(--border-radius-4);
-    background-color: var(--color-neutral-white);
+    border-radius: var(--radius-control);
+    background-color: var(--color-bg-surface);
     color: inherit;
     font: inherit;
     font-size: var(--font-size-14);
-    font-weight: var(--font-weight-700);
+    font-weight: var(--font-weight-bold);
     cursor: pointer;
   }
 
   .auth-pill__action:hover:not(:disabled) {
-    background-color: var(--color-neutral-solid-gray-100);
+    background-color: var(--color-bg-muted);
   }
 
   .auth-pill__action:disabled {
@@ -138,21 +138,23 @@
     z-index: 50;
     max-inline-size: 48rem;
     margin-inline: auto;
-    border: 1px solid var(--color-neutral-solid-gray-420);
-    border-radius: var(--border-radius-8);
-    background-color: var(--color-neutral-white);
-    color: var(--color-neutral-solid-gray-900);
-    box-shadow: var(--elevation-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-surface);
+    background-color: var(--color-bg-surface);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-toast);
   }
 
   .auth-notice--success {
-    border-color: var(--color-semantic-success-2);
-    background-color: var(--color-primitive-green-50);
+    border-color: var(--color-status-success-border);
+    background-color: var(--color-status-success-bg);
+    color: var(--color-status-success-text);
   }
 
   .auth-notice--error {
-    border-color: var(--color-semantic-error-1);
-    background-color: var(--color-primitive-red-50);
+    border-color: var(--color-status-error-border);
+    background-color: var(--color-status-error-bg);
+    color: var(--color-status-error-text);
   }
 
   .auth-notice__inner {
@@ -168,17 +170,18 @@
   .auth-notice__text {
     margin: 0;
     font-size: var(--font-size-14);
-    font-weight: var(--font-weight-700);
+    font-weight: var(--font-weight-bold);
   }
 
   .auth-notice__close {
-    padding: 0.25rem 0.625rem;
-    border: 1px solid var(--color-neutral-solid-gray-500);
-    border-radius: var(--border-radius-4);
-    background-color: var(--color-neutral-white);
-    color: var(--color-neutral-solid-gray-900);
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--color-border-input-readonly);
+    border-radius: var(--radius-control);
+    background-color: var(--color-bg-surface);
+    color: var(--color-text-primary);
     font: inherit;
     font-size: var(--font-size-14);
+    font-weight: var(--font-weight-medium);
     cursor: pointer;
   }
 </style>

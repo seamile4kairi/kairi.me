@@ -13,7 +13,7 @@
 
 <div
   class="event-item"
-  class:event-item--interactive={!topic.isLocked && primaryBelongs !== null}
+  class:event-item--interactive={topic.isLocked || primaryBelongs !== null}
 >
   <span class="event-item__icon" aria-hidden="true">
     {#if topic.icon?.type === 'emoji'}
@@ -69,15 +69,26 @@
     align-items: flex-start;
     gap: 0.75rem;
     padding: 0.75rem 1rem;
-    border-radius: var(--border-radius-8);
-    background-color: var(--color-neutral-solid-gray-50);
-    border: 1px solid var(--color-neutral-solid-gray-100);
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    border-radius: var(--radius-surface);
+    background-color: var(--color-bg-subtle);
+    border: 1px solid var(--color-border-subtle);
+    transition:
+      border-color 0.16s ease,
+      background-color 0.16s ease,
+      box-shadow 0.16s ease,
+      transform 0.16s ease;
+  }
+
+  .event-item--interactive {
+    background-color: var(--color-bg-surface);
+    border-color: var(--color-border-default);
+    box-shadow: var(--shadow-card);
   }
 
   .event-item--interactive:hover {
-    border-color: var(--color-key-800);
-    background-color: var(--color-neutral-white);
+    border-color: var(--color-accent-border);
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-1px);
   }
 
   .event-item__icon {
@@ -86,9 +97,9 @@
     justify-content: center;
     flex: 0 0 1.75rem;
     block-size: 1.75rem;
-    border-radius: var(--border-radius-full);
-    background-color: var(--color-neutral-white);
-    border: 1px solid var(--color-neutral-solid-gray-200);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-bg-surface);
+    border: 1px solid var(--color-border-default);
   }
 
   .event-item__icon img {
@@ -105,8 +116,8 @@
   .event-item__dot {
     inline-size: 0.5rem;
     block-size: 0.5rem;
-    border-radius: var(--border-radius-full);
-    background-color: var(--color-neutral-solid-gray-500);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-text-muted);
   }
 
   .event-item__body {
@@ -118,33 +129,43 @@
   }
 
   .event-item__date {
-    color: var(--color-neutral-solid-gray-600);
+    color: var(--color-text-muted);
     font-size: var(--font-size-14);
     line-height: var(--line-height-150);
   }
 
   .event-item__title {
     margin: 0;
-    color: var(--color-neutral-solid-gray-900);
+    color: var(--color-text-primary);
     font-size: var(--font-size-16);
-    font-weight: var(--font-weight-700);
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-150);
+  }
+
+  .event-item--interactive .event-item__title {
+    font-weight: var(--font-weight-bold);
   }
 
   .event-item__stretch-link {
     color: inherit;
     text-decoration: none;
+    transition: color 0.14s ease;
+  }
+
+  .event-item__stretch-link:visited {
+    color: inherit;
   }
 
   .event-item__stretch-link::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: var(--border-radius-8);
+    border-radius: var(--radius-surface);
   }
 
+  .event-item--interactive:hover .event-item__stretch-link,
   .event-item__stretch-link:hover {
-    color: var(--color-key-900);
+    color: var(--color-accent-primary);
     text-decoration: underline;
   }
 
@@ -156,27 +177,44 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--color-neutral-solid-gray-800);
+    color: var(--color-text-primary);
     font: inherit;
-    font-weight: var(--font-weight-700);
+    font-weight: var(--font-weight-bold);
     text-align: start;
     cursor: pointer;
+    transition: color 0.14s ease;
   }
 
   .event-item__locked-trigger::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: var(--border-radius-8);
+    border-radius: var(--radius-surface);
+  }
+
+  .event-item--interactive:hover .event-item__locked-trigger {
+    color: var(--color-accent-primary);
   }
 
   .event-item__lock-badge {
     display: inline-block;
     padding: 0.125rem 0.5rem;
-    border-radius: var(--border-radius-4);
-    background-color: var(--color-neutral-solid-gray-800);
-    color: var(--color-neutral-white);
+    border-radius: var(--radius-xs);
+    background-color: var(--color-bg-badge-dark);
+    color: var(--color-text-inverse);
     font-size: var(--font-size-14);
-    font-weight: var(--font-weight-700);
+    font-weight: var(--font-weight-bold);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .event-item,
+    .event-item__stretch-link,
+    .event-item__locked-trigger {
+      transition: none;
+    }
+
+    .event-item--interactive:hover {
+      transform: none;
+    }
   }
 </style>
