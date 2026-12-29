@@ -1,6 +1,15 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   command = "npm run build"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "22"
+
+# 仮公開（*.netlify.app）期間中の検索避け。
+# 本公開（kairi.me 独自ドメイン切替）時にこの [[headers]] ブロックを削除すること。
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
