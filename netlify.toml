@@ -13,3 +13,12 @@
   for = "/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+# 仮公開期間中はデフォルトドメインへの直接アクセスを現行本番（kairi.me）へ一時転送する
+# （PR の Deploy Preview や main--kairime-whois.netlify.app / パーマリンクにはマッチしない）。
+# 本公開（kairi.me 独自ドメイン切替）時に status = 301 / to = "https://kairi.me/:splat" へ変更すること。
+[[redirects]]
+  from = "https://kairime-whois.netlify.app/*"
+  to = "https://kairi.me/"
+  status = 302
+  force = true
