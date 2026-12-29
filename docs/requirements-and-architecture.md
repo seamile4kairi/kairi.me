@@ -123,9 +123,10 @@
 
 ---
 
-## 6. デプロイ・リビルド運用要件（Step 5 で本番接続）
+## 6. デプロイ・リビルド運用要件（Step 5-C 構築済み）
 
-- **リポジトリ更新時（自動）**: GitHub の `main` ブランチへのマージ／更新（またはタグ付与）で Netlify が自動ビルド＆デプロイ。
-- **Notion コンテンツ更新時（手動・任意タイミング）**: 執筆途中の自動公開を防ぐため自動連動は行わず、以下の手動トリガーを設ける：
-  1. Notion `kairi.me` ページ上の「サイト更新」ボタン押下 → Netlify Build Hook URL へ POST
-  2. GitHub Actions の `workflow_dispatch`（手動実行） → Netlify Build Hook URL へ POST
+- **仮公開サイト**: `kairime-whois`（`https://kairime-whois.netlify.app`）。本公開（`kairi.me` 独自ドメイン切替）までは `netlify.toml` の `[[headers]]` で `X-Robots-Tag: noindex, nofollow` を付与し、本公開時に同ブロックを削除する。
+- **リポジトリ更新時（自動）**: GitHub の `main` ブランチへのマージで Netlify が自動ビルド＆デプロイ。PR ごとに Deploy Preview を自動生成（公開リポジトリのため `Untrusted deploys policy: Require approval` を設定）。
+- **Notion コンテンツ更新時（手動・任意タイミング）**: 執筆途中の自動公開を防ぐため自動連動は行わず、以下の手動トリガーを用いる：
+  1. **主導線**: GitHub Actions `.github/workflows/rebuild.yml`（`workflow_dispatch` 手動実行）→ GitHub Actions Secrets `NETLIFY_BUILD_HOOK_URL` へ POST
+  2. **将来拡張（任意）**: Notion のボタン「Webhook を送信」は有料プラン（Plus 以上）限定のため、現行 Personal プランでは未接続（将来アップグレード時は Build Hook へ直接接続可能）
